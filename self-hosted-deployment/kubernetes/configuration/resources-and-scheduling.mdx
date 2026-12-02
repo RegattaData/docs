@@ -14,20 +14,87 @@ description: "Size CPU and RAM for the SM and RDB Pods, and control where they a
 | `spec.resources.rdb.requests.cpu` / `.memory` | Required if `spec.resources.rdb` is set | Requested CPU and RAM for every RDB Pod |
 | `spec.resources.rdb.limits.cpu` / `.memory` | Required if `spec.resources.rdb` is set | CPU and RAM limits for every RDB Pod |
 
-If you omit `spec.resources.sm`/`spec.resources.rdb`, the operator applies default minimums for both requests and limits: `4` CPU / `2Gi` memory for the SM Pod, `4` CPU / `16Gi` memory for every RDB Pod. Values below these minimums are rejected.
+Both sections are optional. If you omit one, the operator applies these defaults to both `requests` and `limits`:
 
-CPU and memory values use standard Kubernetes quantity notation:
+| Pod | CPU | Memory |
+| --- | --- | --- |
+| SM Pod | `4` | `2Gi` |
+| Every RDB Pod | `4` | `16Gi` |
 
-- CPU: a whole or fractional number of cores, for example `"2"` for 2 cores or `"0.5"` for half a core; or millicores using an `m` suffix, for example `"500m"`, which equals `0.5` cores. `1000m` equals one full core.
-- Memory: a number followed by a size suffix. Binary suffixes `Ki`, `Mi`, `Gi`, and `Ti` are powers of 1024, for example `"512Mi"` or `"8Gi"`. Decimal suffixes `k`, `M`, `G`, and `T` are powers of 1000, for example `"500M"`. There is no plain `MB` unit; use `Mi` or `M` explicitly.
+These defaults are also the minimums. Values below them are rejected.
 
-This quantity notation applies to `spec.resources.*.requests/limits.memory` and `.cpu` only. The module-level `ram_MB` field (for example `spec.rdb.ram_MB`) is different: it is a plain integer number of megabytes, for example `16000`, not a Kubernetes quantity string.
+Because requests and limits are always set, a RegattaDB Pod never runs in the Kubernetes `BestEffort` QoS class.
 
-If you set `num_threads` or `ram_MB` on a module, `spec.resources` for that module's Pod, it must cover its requirements: `spec.resources.sm` for modules in the SM Pod, `spec.resources.rdb` for modules in the RDB Pod. SNA counts toward both, since it runs in every Pod type. `ram_MB` demand sums across every module in the Pod, since each needs its own dedicated RAM budget; `cpu` only needs to cover the single largest module's `num_threads`, since modules share the Pod's CPU budget rather than each requiring a dedicated share of it. For example, SNA asking for 1 thread and RDB asking for 8, both fit an 8-CPU budget, even though their sum (9) does not.
+The operator cannot discover your Kubernetes node hardware, so it never sizes a Pod beyond these defaults. Set `spec.resources.sm` and `spec.resources.rdb` yourself when your workload needs more.
 
-There is no separate field to size RegattaDB's memory-backed `/dev/shm` volume: the operator sets its `sizeLimit` equal to the same component's effective `requests.memory` (`spec.resources.sm.requests.memory` for the SM Pod, `spec.resources.rdb.requests.memory` for every RDB Pod).
+### Quantity notation
 
-### Schedule Pods
+CPU and memory values under `spec.resources` use standard Kubernetes quantity notation:
+
+| Resource | Format | Examples |
+| --- | --- | --- |
+| CPU | Cores, whole or fractional | `"2"`, `"0.5"` |
+| CPU | Millicores, with an `m` suffix. `1000m` is one core | `"500m"` (half a core) |
+| Memory | Binary suffixes `Ki`, `Mi`, `Gi`, `Ti` (powers of 1024) | `"512Mi"`, `"8Gi"` |
+| Memory | Decimal suffixes `k`, `M`, `G`, `T` (powers of 1000) | `"500M"` |
+
+There is no `MB` suffix. Use `Mi` or `M`.
+
+The module-level `ram_MB` field does not use this notation. It is a plain integer number of megabytes, for example `spec.rdb.ram_MB: 16000`.
+
+### Module settings and Pod resources
+
+CPU and RAM are set at two levels:
+
+| Setting | Level | What it controls | If you omit it |
+| --- | --- | --- | --- |
+| `num_threads`, `ram_MB` | RegattaDB, per module | How much CPU and RAM RegattaDB plans for that module | RegattaDB's System Manager assigns the values automatically |
+| `spec.resources.sm`, `spec.resources.rdb` | Kubernetes, per Pod | The boundary Kubernetes enforces around the whole Pod | The operator applies the default minimums |
+
+You can size a Pod with `spec.resources` without setting `num_threads` or `ram_MB` on any module.
+
+If you do set `num_threads` or `ram_MB`, the Pod's `spec.resources` must cover them. CPU and memory are checked differently:
+
+| Resource | `spec.resources` must cover | Why |
+| --- | --- | --- |
+| `cpu` | The largest `num_threads` of any module in the Pod | Modules share the Pod's CPU |
+| `memory` | The sum of `ram_MB` across all modules in the Pod | Each module needs its own dedicated RAM |
+
+The modules that count toward each section are the modules that run in that Pod:
+
+| Section | Modules |
+| --- | --- |
+| `spec.resources.sm` | SM, SNA, GDD, DCM, Sequencer |
+| `spec.resources.rdb` | SNA, RDB |
+
+SNA runs in both Pods, so its settings count toward both sections.
+
+For example, take an RDB Pod with these module settings:
+
+| Setting | SNA | RDB | `spec.resources.rdb` must cover |
+| --- | ---: | ---: | --- |
+| `num_threads` | 1 | 8 | 8 CPUs: the larger value, not the sum of 9 |
+| `ram_MB` | 1000 | 16000 | 17000 MB: the sum |
+
+RegattaDB's processes account for the headroom they need within the Pod's allocation.
+
+### How Kubernetes applies requests and limits
+
+Kubernetes uses `requests` to decide where a Pod can run, and `limits` to cap what it uses once running. This is standard Kubernetes behavior, not specific to RegattaDB.
+
+| Setting | What Kubernetes does |
+| --- | --- |
+| `requests` | Schedules the Pod only on a Kubernetes node with enough unreserved CPU and memory |
+| `limits.cpu` | Throttles a container that tries to use more CPU. The container is slowed down, not killed |
+| `limits.memory` | Kills a container that tries to use more memory (OOM-killed), then restarts it |
+
+A Pod that stays `Pending` while otherwise healthy often means that no Kubernetes node currently has enough spare capacity for its `requests`.
+
+### Shared memory volume
+
+There is no separate field to size RegattaDB's memory-backed `/dev/shm` volume. The operator sets its `sizeLimit` to the Pod's effective `requests.memory`: `spec.resources.sm.requests.memory` for the SM Pod, and `spec.resources.rdb.requests.memory` for every RDB Pod.
+
+## Schedule Pods
 
 Use `spec.resources.sm.scheduling` and `spec.resources.rdb.scheduling` to influence where the operator's SM and RDB Pods run. These are standard Kubernetes Pod scheduling settings; omit any setting you do not need:
 
@@ -62,15 +129,3 @@ spec:
 ```
 
 The same fields and structure can be placed under `spec.resources.sm.scheduling` to apply to the combined SM Pod. Affinity, tolerations, and topology spread constraints use Kubernetes `PodSpec` syntax; refer to your Kubernetes documentation for available operators and details.
-
-## CPU and RAM: scheduling behavior
-
-Kubernetes uses `requests` to decide where a Pod can run, and `limits` to cap what it can use once running:
-
-- If no Kubernetes node has enough unreserved CPU or memory to satisfy your `requests`, Kubernetes will not schedule the Pod there. A Pod stuck `Pending` while otherwise healthy often means no node currently has enough spare capacity.
-- A CPU limit is enforced by throttling: a container that tries to use more CPU than its limit is slowed down, not killed.
-- A memory limit is a hard ceiling: if a container tries to use more memory than its limit, Kubernetes kills it (OOM-killed) and restarts it. This is generic Kubernetes behavior that applies to any container, not something specific to RegattaDB.
-
-`num_threads` and `ram_MB` are RegattaDB application-level settings: they tell RegattaDB how much CPU and RAM to plan for internally, per module. Both are optional - if you leave them unset, RegattaDB's System Manager assigns them automatically.
-
-`spec.resources` is a separate, Kubernetes Pod-level setting: it is the boundary Kubernetes enforces around the whole container. Unlike `num_threads`/`ram_MB`, nothing auto-detects this for you, because the operator has no way to discover your Kubernetes node hardware. If you omit `spec.resources.sm`/`spec.resources.rdb`, the operator applies the fixed minimums from Configure CPU And RAM above, so RegattaDB Pods always get a real Kubernetes QoS guarantee - never `BestEffort`. Size them explicitly when your workload needs more than those minimums, even though you are not required to size every individual module's `num_threads`/`ram_MB` to do so. If you do set `num_threads`/`ram_MB`, `spec.resources.sm`/`spec.resources.rdb` must at least cover that demand - see [Configure CPU and RAM](#configure-cpu-and-ram) for how `cpu` (largest single module) and `memory` (summed across modules) demand are computed differently; RegattaDB's own processes account for the headroom they need within that allocation.

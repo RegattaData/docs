@@ -51,7 +51,7 @@ kubectl -n <namespace> get rgc my-regattadb -o yaml
 kubectl -n <namespace> get statefulsets,services,configmaps,secrets,pods,pvc \
   -l app.kubernetes.io/instance=my-regattadb
 kubectl -n <namespace> wait --for=condition=Ready \
-  regattacluster/my-regattadb --timeout=15m
+  regattacluster/my-regattadb --timeout=2m
 ```
 
 | Command | What it shows |
