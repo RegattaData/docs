@@ -1,28 +1,68 @@
 ---
 title: "Prerequisites"
+description: "Operating system, hardware, network, and software requirements for deploying RegattaDB on self-managed servers."
 ---
 
-In order to deploy a RegattaDB system, ensure the following requirements are met on all servers that are designated for the deployment:
+Before deploying RegattaDB, verify that every server designated for the deployment meets the minimum requirements below.
 
-1. **Operating system:** Red Hat 8–based distribution such as Oracle Linux 8 or RHEL 8.10
-2. **Architecture:** x86-64 (64-bit)
-3. **Required system dependencies**:
-   - `glibc`
-   - `libstdc++`
-   - `libgcc`
-   - `util-linux-libs`
-   - `openssl-libs`
-   - `libaio`
-   - `jemalloc` (recommended)
-4. **Hardware Requirements:**
-   - Memory: Minimum 32 GB
-   - Disk space for RegattaDB installation: Minimum 500 MB
-   - CPU: Minimum 4 CPUs
-   - Storage: At least one dedicated 350-GB block storage device (preferably NVMe or SSD) that is not the system boot device
-5. **Connectivity:**
-   - Minimum 10-Gb network connection between all RegattaDB servers
-   - Internet access for package downloads (optional)
-6. **RegattaDB Software:**<br />Obtain the RegattaDB software package and ensure it is available on all servers designated for the deployment
-   <Note>
-     If you are using the [**Regatta Deployment Tool (RDT)**](/self-hosted-deployment/rdt/introduction), the software package only needs to be available on the server where the RDT is executed. The RDT automatically distributes the required RPM packages to the remaining servers.
-   </Note>
+<Info>
+  **Applies to:** [Manual Deployment](/self-hosted-deployment/manual-deployment/introduction) and the [Regatta Deployment Tool (RDT)](/self-hosted-deployment/rdt/introduction), where you provision and manage the servers yourself. RDT has [additional prerequisites](/self-hosted-deployment/rdt/prerequisites) that apply on top of these.
+
+  Deploying on Kubernetes? See [Kubernetes deployments](#kubernetes-deployments).
+</Info>
+
+## Operating system and architecture
+
+| Requirement          | Supported                                                      |
+| -------------------- | -------------------------------------------------------------- |
+| **Operating system** | RHEL 8–based distribution, such as RHEL 8.10 or Oracle Linux 8 |
+| **Architecture**     | x86-64 (64-bit)                                                |
+
+## System packages
+
+The following packages must be installed on every server:
+
+| Package           | Status      |
+| ----------------- | ----------- |
+| `glibc`           | Required    |
+| `libstdc++`       | Required    |
+| `libgcc`          | Required    |
+| `util-linux-libs` | Required    |
+| `openssl-libs`    | Required    |
+| `libaio`          | Required    |
+| `jemalloc`        | Recommended |
+
+## Hardware
+
+| Resource                    | Minimum requirement                                                        |
+| --------------------------- | -------------------------------------------------------------------------- |
+| **Memory**                  | 16 GB                                                                      |
+| **CPU**                     | 4 CPUs                                                                     |
+| **Installation disk space** | 500 MB for the RegattaDB software                                          |
+| **Data storage**            | At least one dedicated 350 GB block storage device (NVMe or SSD preferred) |
+
+<Warning>
+  Data storage devices must be dedicated to RegattaDB. Do not use the system boot device.
+</Warning>
+
+## Network
+
+| Requirement                | Details                                       |
+| -------------------------- | --------------------------------------------- |
+| **Inter-server bandwidth** | 10 Gbps minimum between all RegattaDB servers |
+| **Internet access**        | Optional; used for package downloads          |
+
+## RegattaDB software
+
+Obtain the RegattaDB software package and make it available on every server designated for the deployment.
+
+<Tip>
+  When deploying with [RDT](/self-hosted-deployment/rdt/introduction), the software package is required only on the server from which RDT runs. RDT automatically distributes the required RPM packages to the remaining servers.
+</Tip>
+
+## Kubernetes deployments
+
+For [Kubernetes Deployment](/self-hosted-deployment/kubernetes/introduction), the operating system and system packages are included in the RegattaDB workload image, so you don't need to prepare them on the Kubernetes nodes. Your cluster must still provide enough compute, storage, and network capacity for RegattaDB, but you allocate them through Kubernetes resources rather than per server. For details, see:
+
+- [**Kubernetes prerequisites**](/self-hosted-deployment/kubernetes/prerequisites): requirements for the Kubernetes environment and the resources available to RegattaDB Pods.
+- [**Resources & Scheduling**](/self-hosted-deployment/kubernetes/configuration/resources-and-scheduling): CPU and memory allocation and minimums for RegattaDB Pods.

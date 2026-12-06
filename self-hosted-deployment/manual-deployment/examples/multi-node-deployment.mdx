@@ -1,0 +1,207 @@
+---
+title: "Example: 10-Node Deployment"
+description: "Deploy a 10-node RegattaDB system end to end, from software installation to an active system."
+---
+
+This page walks through the deployment of a 10-node RegattaDB system that follows the [classic multi-node topology](/self-hosted-deployment/manual-deployment/deployment-topologies#common-topologies). It shows the commands with the values used for this system; each step links to the page that explains it.
+
+## The Deployment
+
+In this example, the cluster nodes are assigned the following RegattaDB modules and IP addresses:
+
+| Node | Modules | Internal IP | External IP |
+| :-- | :-- | :-- | :-- |
+| **Node01** | SM, GDD, DCM, Sequencer, SNA, RDB | `10.0.0.1` | `192.168.1.101` |
+| **Node02–Node10** | SNA, RDB | `10.0.0.2`–`10.0.0.10` | `192.168.1.102`–`192.168.1.110` |
+
+The node hosting the SM is commonly referred to as the _Management Node_.
+
+This deployment also uses:
+
+- The default module communication and service ports described in [Networking](/self-hosted-deployment/manual-deployment/node-preparation/networking#module-ports).
+- The default `regatta` user as the [deployment user](/self-hosted-deployment/manual-deployment/installation/deployment-user).
+- Two dedicated storage devices on each node, `/dev/nvme0n1` and `/dev/nvme1n1`.
+
+## 1. Install the Software
+
+Install the required RPM packages on each node according to its assigned role, following the instructions in [Install the RPM Packages](/self-hosted-deployment/manual-deployment/installation/install-rpm-packages).
+
+## 2. Prepare the Nodes
+
+Assign the storage devices on each node the appropriate ownership and permissions for the `regatta` deployment user, as described in [Storage Permissions](/self-hosted-deployment/manual-deployment/node-preparation/storage-devices#storage-permissions), and configure the firewall on each node as described in [Firewall Setup](/self-hosted-deployment/manual-deployment/node-preparation/networking#firewall-setup).
+
+## 3. Start the Management Services
+
+Start the SM service on **Node01**:
+
+```bash
+sudo systemctl start regatta-26.0-sm.service
+```
+
+Start the SNA service on **Node01** through **Node10**:
+
+```bash
+sudo systemctl start regatta-26.0-sna.service
+```
+
+To verify that the services are running, see [Start the Management Services](/self-hosted-deployment/manual-deployment/system-setup/start-management-services#3-verify-the-services).
+
+## 4. Connect to the System Manager
+
+Run the RegattaDB CLI and connect to the SM on **Node01** with the default administrator credentials. See [Connect to the System Manager](/self-hosted-deployment/manual-deployment/system-setup/connect-to-the-system-manager) for the connection parameters.
+
+```bash
+/opt/regatta/<major.minor>/clients/cli/bin/client_cli
+```
+
+```text
+rdb>\connect user=admin pass=RegattaDefault1234! url=10.0.0.1:8840
+```
+
+<Danger>
+  Please replace the default password immediately after deployment is completed.
+</Danger>
+
+The remaining steps are run from this CLI session and are explained in [Configure and Start the System](/self-hosted-deployment/manual-deployment/system-setup/configure-and-start-the-system).
+
+## 5. Enter the SETUP State
+
+```sql
+MANAGE SYSTEM ENTER SETUP;
+```
+
+## 6. Register the Nodes
+
+Register **Node01**:
+
+```sql
+MANAGE NODE ADD (
+  NAME "Node01",
+  NETWORK (
+    (INTERNAL IP "10.0.0.1")
+    (EXTERNAL IP "192.168.1.101")
+  )
+);
+```
+
+Then register **Node02**:
+
+```sql
+MANAGE NODE ADD (
+  NAME "Node02",
+  NETWORK (
+    (INTERNAL IP "10.0.0.2")
+    (EXTERNAL IP "192.168.1.102")
+  )
+);
+```
+
+Repeat this step for **Node03** through **Node10**, updating the node name and IP addresses accordingly.
+
+## 7. Register the Storage Devices
+
+Register the two storage devices of each node:
+
+```sql
+MANAGE STORAGE DEVICE ADD (
+  NODE "Node01",
+  NAME "Node01_Disk1",
+  PATH "/dev/nvme0n1"
+);
+
+MANAGE STORAGE DEVICE ADD (
+  NODE "Node01",
+  NAME "Node01_Disk2",
+  PATH "/dev/nvme1n1"
+);
+
+MANAGE STORAGE DEVICE ADD (
+  NODE "Node02",
+  NAME "Node02_Disk1",
+  PATH "/dev/nvme0n1"
+);
+
+MANAGE STORAGE DEVICE ADD (
+  NODE "Node02",
+  NAME "Node02_Disk2",
+  PATH "/dev/nvme1n1"
+);
+```
+
+Repeat this step for **Node03** through **Node10**, updating the node name, storage device name, and device path as appropriate.
+
+## 8. Add the Operational Modules
+
+Add the DCM, Sequencer, and GDD modules on **Node01** first:
+
+```sql
+MANAGE MODULE ADD (
+  NODE "Node01",
+  NAME "DCM_1",
+  ROLE DCM,
+  NETWORK (
+    (INTERNAL IP "10.0.0.1")
+    (EXTERNAL IP "192.168.1.101")
+  )
+);
+
+MANAGE MODULE ADD (
+  NODE "Node01",
+  NAME "SEQ_1",
+  ROLE SEQUENCER,
+  NETWORK (
+    (INTERNAL IP "10.0.0.1")
+    (EXTERNAL IP "192.168.1.101")
+  )
+);
+
+MANAGE MODULE ADD (
+  NODE "Node01",
+  NAME "GDD_1",
+  ROLE GDD,
+  NETWORK (
+    (INTERNAL IP "10.0.0.1")
+    (EXTERNAL IP "192.168.1.101")
+  )
+);
+```
+
+After these modules have been added successfully, add an RDB module on each node (**Node01** through **Node10**). This example uses the module name `RDB_1` for the local RDB instance on each node.
+
+```sql
+MANAGE MODULE ADD (
+  NODE "Node01",
+  NAME "RDB_1",
+  ROLE RDB,
+  STORAGE_DEVICE (
+    "Node01_Disk1",
+    "Node01_Disk2"
+  ),
+  NETWORK (
+    (INTERNAL IP "10.0.0.1")
+    (EXTERNAL IP "192.168.1.101")
+  )
+);
+```
+
+Repeat this step for **Node02** through **Node10**, updating the node name, storage device names, and network addresses as appropriate.
+
+## 9. Exit the SETUP State and Start the System
+
+```sql
+MANAGE SYSTEM EXIT SETUP;
+MANAGE SYSTEM START;
+MANAGE SYSTEM SHOW;
+```
+
+Expected output:
+
+```text
+regatta > MANAGE SYSTEM SHOW;
+statement executed successfully
+| STATE  |
+----------
+| Active |
+```
+
+**Your RegattaDB system is now fully deployed and ready for use.**

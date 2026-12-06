@@ -1,0 +1,72 @@
+---
+title: "Storage Devices"
+description: "Storage requirements for RDB modules, file-backed devices, persistent module state, and storage device permissions."
+---
+
+RegattaDB is designed to work directly with **raw block storage devices** to minimize filesystem overhead and achieve the highest possible storage performance. Direct access to raw devices allows RegattaDB to optimize data layout and I/O patterns specifically for database workloads.
+
+## Storage Requirements
+
+Each RDB module must be assigned at least one storage device that is not used as the operating system boot device.
+
+RegattaDB supports virtually any raw block storage device, including:
+
+- Local NVMe devices (recommended for best performance)
+- Local SSD devices
+- SAN-attached block storage (Fibre Channel, iSCSI, etc.)
+- Cloud block storage volumes (for example, Amazon EBS, Azure Managed Disks, or Google Persistent Disk)
+- Shared block storage presented to the operating system as a raw block device
+
+## Using Filesystem-Backed Storage
+
+Although direct raw block devices are recommended, RegattaDB can also use file-backed storage devices when raw devices are not available. In this configuration, a regular file located on a mounted filesystem is presented to RegattaDB as a storage device.
+
+For example, the following command creates a sparse 1 TB file on an existing filesystem:
+
+```bash
+sudo fallocate -l 1T /mnt/regatta_storage/rdb_device1.dat
+```
+
+The resulting file can then be registered as a storage device [during deployment](/self-hosted-deployment/manual-deployment/system-setup/configure-and-start-the-system#3-register-the-storage-devices):
+
+```sql
+MANAGE STORAGE DEVICE ADD (
+  NODE "Node01",
+  NAME "Node01_Disk1",
+  PATH "/mnt/regatta_storage/rdb_device1.dat"
+);
+```
+
+While this approach is fully supported, direct raw block devices generally provide the best performance.
+
+## Persistent Module State
+
+Each RegattaDB module maintains a small amount of persistent state under its repository directory:
+
+```text
+/opt/regatta/current/<module>/<instance>/repo
+```
+
+For example, the repository for the first RDB module is located at:
+
+```text
+/opt/regatta/current/rdb/rdb_1/repo
+```
+
+If required by your deployment, this directory may reside on persistent storage by mounting the desired storage device at the appropriate location.
+
+## Storage Permissions
+
+The [deployment user](/self-hosted-deployment/manual-deployment/installation/deployment-user) must have read and write access to all storage devices used by RegattaDB.
+
+For raw block devices, assign ownership to the deployment user and group before deployment:
+
+```bash
+sudo chown <user>:<group> /dev/path/to/device
+```
+
+Repeat this step for each storage device assigned to RegattaDB.
+
+## Next steps
+
+Continue to [Networking](/self-hosted-deployment/manual-deployment/node-preparation/networking) to assign IP addresses and open the required ports.

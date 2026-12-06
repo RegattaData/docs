@@ -1,0 +1,66 @@
+---
+title: "Connect to the System Manager"
+description: "Connect a RegattaDB client to the SM so that you can run the SQL management commands that configure the system."
+---
+
+Before continuing with the deployment, you need a client capable of connecting to the RegattaDB system and executing SQL management commands.
+
+This page uses the RegattaDB CLI, which is included in the [software package](/self-hosted-deployment/manual-deployment/installation/software-package#client-packages). The CLI may be installed on any node that has network connectivity to the SM. However, any supported RegattaDB client can be used. For information about the available clients, drivers, and integrations, refer to the [**Drivers & Clients**](/drivers-and-clients/connecting-applications-to-regatta) section.
+
+## Connection Parameters
+
+To connect to the database, you will need:
+
+- A RegattaDB username and password.
+- The address of the SM service in the format `<IP>:<PORT>`.
+
+The SM can be reached using any of the following addresses:
+
+- The internal IP address of the node that hosts the SM
+- The external IP address of the node that hosts the SM
+- Localhost, `127.0.0.1` (when running the client on the SM node)
+
+The SM listens on its communications port, `8840` by [default](/self-hosted-deployment/manual-deployment/node-preparation/networking#module-ports).
+
+A default administrator account is created during installation:
+
+- **Username:** `admin`
+- **Password:** `RegattaDefault1234!`
+
+<Danger>
+  Please replace the default password immediately after deployment is completed.
+</Danger>
+
+## Connect with the RegattaDB CLI
+
+Run the CLI:
+
+```bash
+/opt/regatta/<major.minor>/clients/cli/bin/client_cli
+```
+
+The CLI prompt is displayed:
+
+```text
+rdb>
+```
+
+Connect to the database:
+
+```text
+rdb>\connect user=admin pass=RegattaDefault1234! url=<sm-ip>:8840
+```
+
+If the connection is successful, the CLI displays:
+
+```text
+Successfully connected to RegattaDB system
+```
+
+You are now connected to RegattaDB and can execute SQL statements as well as RegattaDB management commands.
+
+The remaining deployment steps assume you are connected to the database through the [RegattaDB CLI](/drivers-and-clients/regatta-cli). For a complete reference of the SQL management commands, see the [**System Management SQL Specification**](/sql/system-management/system-states-and-commands).
+
+## Next steps
+
+Continue to [Configure and Start the System](/self-hosted-deployment/manual-deployment/system-setup/configure-and-start-the-system).

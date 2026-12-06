@@ -1,0 +1,64 @@
+---
+title: "Start the Management Services"
+description: "Start the SM and SNA systemd services on your nodes and verify that they are running."
+---
+
+The management modules are deployed as `systemd` services. Before the system can be configured, the SM service must be running on the node that hosts the SM, and the SNA service must be running on every node that hosts one or more Operational Modules.
+
+The service names include the `<major.minor>` version of the installed RegattaDB release, for example `regatta-26.0-sm.service`.
+
+## 1. Start the SM Service
+
+On the node that hosts the SM, run:
+
+```bash
+sudo systemctl start regatta-<major.minor>-sm.service
+```
+
+## 2. Start the SNA Services
+
+On every node that hosts an SNA, run:
+
+```bash
+sudo systemctl start regatta-<major.minor>-sna.service
+```
+
+## 3. Verify the Services
+
+Verify that the services are running by checking their status with `systemctl`:
+
+```bash
+systemctl status regatta-<major.minor>-sm.service
+```
+
+Expected output:
+
+```text
+● regatta-26.0-sm.service - The Regatta sm service
+   Loaded: loaded (/usr/lib/systemd/system/regatta-26.0-sm.service; enabled; vendor preset: disabled)
+   Active: active (running) since Sun 2026-07-19 00:06:51 IDT; 35min ago
+ Main PID: 158236 (regatta_sm)
+    Tasks: 27 (limit: 203820)
+   Memory: 256.0M
+```
+
+Likewise, verify the SNA service:
+
+```bash
+systemctl status regatta-<major.minor>-sna.service
+```
+
+Expected output:
+
+```text
+● regatta-26.0-sna.service - The Regatta sna service
+   Loaded: loaded (/usr/lib/systemd/system/regatta-26.0-sna.service; enabled; vendor preset: disabled)
+   Active: active (running) since Sun 2026-07-19 00:06:52 IDT; 37min ago
+ Main PID: 158366 (regatta_sna)
+    Tasks: 94 (limit: 203820)
+   Memory: 12.4G
+```
+
+## Next steps
+
+Continue to [Connect to the System Manager](/self-hosted-deployment/manual-deployment/system-setup/connect-to-the-system-manager).

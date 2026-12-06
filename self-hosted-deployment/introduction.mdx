@@ -1,0 +1,27 @@
+---
+title: "Introduction"
+description: "Deploy RegattaDB on your own infrastructure: manually, with the Regatta Deployment Tool, or on Kubernetes."
+---
+
+A self-hosted RegattaDB deployment runs on infrastructure you manage, built from the same set of RegattaDB modules distributed across your servers. Choose the deployment method that best fits your environment:
+
+<CardGroup cols={2}>
+  <Card title="Manual Deployment" icon="wrench" horizontal href="/self-hosted-deployment/manual-deployment/introduction">
+    Install the RPM packages, prepare each server, and configure RegattaDB yourself with SQL management commands.
+  </Card>
+  <Card title="Regatta Deployment Tool (RDT)" icon="terminal" horizontal href="/self-hosted-deployment/rdt/introduction">
+    Automate deployment and orchestrate the RegattaDB lifecycle across your servers from a single config file.
+  </Card>
+  <Card title="Kubernetes Deployment" icon="dharmachakra" horizontal href="/self-hosted-deployment/kubernetes/introduction">
+    Run RegattaDB on Kubernetes with the Regatta Operator, using Helm charts or raw manifests.
+  </Card>
+</CardGroup>
+
+## Before You Start
+
+- Familiarize yourself with the [RegattaDB Software Modules](/self-hosted-deployment/manual-deployment/regattadb-software-modules): SM, SNA, RDB, Sequencer, DCM, and GDD, the building blocks every deployment method installs and configures.
+- Review the [Prerequisites](/self-hosted-deployment/prerequisites): the operating system, hardware, and connectivity requirements every deployment method expects.
+
+## Next steps
+
+Pick a deployment method above to get started.

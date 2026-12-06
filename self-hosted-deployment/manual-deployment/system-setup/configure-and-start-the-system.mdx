@@ -1,0 +1,129 @@
+---
+title: "Configure and Start the System"
+description: "Register nodes, storage devices, and modules with the SM in the SETUP state, then start the system and verify that it is active."
+---
+
+Once you are [connected to the SM](/self-hosted-deployment/manual-deployment/system-setup/connect-to-the-system-manager), configure the system by registering its nodes, storage devices, and Operational Modules, and then start it. Run the commands below in order. In each command, replace the placeholders in angle brackets with the values for your deployment.
+
+## 1. Enter the SETUP State
+
+Transition the system from the **DOWN** state to the [**SETUP**](/sql/system-management/system-states-and-commands#system-enter-setup) state. In this state, configuration changes are permitted, allowing you to define the cluster infrastructure, storage, and module assignments.
+
+```sql
+MANAGE SYSTEM ENTER SETUP;
+```
+
+## 2. Register the Nodes
+
+[Register the deployment nodes](/sql/system-management/nodes#node-add) with the cluster by assigning each node a unique name and its corresponding internal and external network addresses.
+
+```sql
+MANAGE NODE ADD (
+  NAME "<node-name>",
+  NETWORK (
+    (INTERNAL IP "<internal-ip>")
+    (EXTERNAL IP "<external-ip>")
+  )
+);
+```
+
+Repeat this step for every node in the deployment, updating the node name and IP addresses accordingly.
+
+## 3. Register the Storage Devices
+
+[Register the storage devices](/sql/system-management/storage-devices#storage-device-add) assigned to each node by specifying a unique name and the local device path for each storage device. This step assumes that the storage devices have already been assigned the appropriate ownership and permissions for the RegattaDB deployment user, as described in [Storage Permissions](/self-hosted-deployment/manual-deployment/node-preparation/storage-devices#storage-permissions).
+
+```sql
+MANAGE STORAGE DEVICE ADD (
+  NODE "<node-name>",
+  NAME "<device-name>",
+  PATH "<device-path>"
+);
+```
+
+Repeat this step for every storage device on every node, updating the node name, storage device name, and device path as appropriate.
+
+## 4. Add the Operational Modules
+
+[Register each module](/sql/system-management/modules#module-add) by assigning it to its designated node and network endpoints and, for RDB modules, the appropriate storage devices.
+
+<Note>
+  Always provision the RDB modules after provisioning all other modules. By default, RegattaDB automatically allocates memory according to the requirements of each module. Because the RDB is designed to consume all remaining available memory, adding it last ensures it receives the memory that remains after the fixed allocations for the other modules have been reserved. Although RegattaDB supports manual memory allocation on a per-module basis, the default allocation should be used unless your sizing analysis requires otherwise.
+</Note>
+
+### Add the Non-RDB Modules
+
+Add the DCM, Sequencer, and GDD modules. Run the following command once for each module, setting `ROLE` to `DCM`, `SEQUENCER`, or `GDD`:
+
+```sql
+MANAGE MODULE ADD (
+  NODE "<node-name>",
+  NAME "<module-name>",
+  ROLE <role>,
+  NETWORK (
+    (INTERNAL IP "<internal-ip>")
+    (EXTERNAL IP "<external-ip>")
+  )
+);
+```
+
+### Add the RDB Modules
+
+After all non-RDB modules have been added successfully, add the RDB modules, listing the storage devices that each module will use:
+
+```sql
+MANAGE MODULE ADD (
+  NODE "<node-name>",
+  NAME "<module-name>",
+  ROLE RDB,
+  STORAGE_DEVICE (
+    "<device-name>",
+    "<device-name>"
+  ),
+  NETWORK (
+    (INTERNAL IP "<internal-ip>")
+    (EXTERNAL IP "<external-ip>")
+  )
+);
+```
+
+Repeat this step for every RDB module, updating the node name, storage device names, and network addresses as appropriate.
+
+## 5. Exit the SETUP State
+
+Transition the system back to the [**DOWN**](/sql/system-management/system-states-and-commands#system-exit-setup) state to finalize and lock the deployment configuration.
+
+```sql
+MANAGE SYSTEM EXIT SETUP;
+```
+
+## 6. Start the System
+
+[Start the system](/sql/system-management/system-states-and-commands#system-start) to transition it to the **ACTIVE** state. During this step, the Operational Modules are started and begin accepting client connections.
+
+```sql
+MANAGE SYSTEM START;
+```
+
+Verify that all modules have been provisioned successfully and that the database has reached the **ACTIVE** state:
+
+```sql
+MANAGE SYSTEM SHOW;
+```
+
+Expected output:
+
+```text
+regatta > MANAGE SYSTEM SHOW;
+statement executed successfully
+| STATE  |
+----------
+| Active |
+```
+
+**Your RegattaDB system is now fully deployed and ready for use.**
+
+## Next steps
+
+- See [Example: 10-Node Deployment](/self-hosted-deployment/manual-deployment/examples/multi-node-deployment) for this procedure applied to a complete multi-node system.
+- See [Drivers & Clients](/drivers-and-clients/connecting-applications-to-regatta) to connect your applications to RegattaDB.

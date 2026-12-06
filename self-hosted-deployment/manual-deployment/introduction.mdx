@@ -1,0 +1,44 @@
+---
+title: "Introduction"
+description: "Deploy RegattaDB yourself: install the RPM packages, prepare each node, and configure the system with SQL management commands."
+---
+
+<Note>
+  This section assumes you're already familiar with the [RegattaDB software modules](/self-hosted-deployment/manual-deployment/regattadb-software-modules) (SM, SNA, GDD, DCM, Sequencer, RDB) and basic deployment concepts such as a **node** and a **module**.
+</Note>
+
+In a manual deployment, you carry out every deployment step yourself: you install the RegattaDB RPM packages on each node, prepare the node's storage and networking, and then configure and start the system by issuing SQL management commands to the SM.
+
+## Deployment Workflow
+
+The deployment of a RegattaDB system follows the sequence below. Each step links to the page that covers it in detail.
+
+<Steps>
+  <Step title="Plan the topology and provision the nodes">
+    Identify the nodes that will host the RegattaDB modules, and determine which Operational Modules will run on each node. A single node may host one or more modules. See [Deployment Topologies](/self-hosted-deployment/manual-deployment/deployment-topologies).
+  </Step>
+  <Step title="Install the software">
+    Copy the RPM packages from the [software package](/self-hosted-deployment/manual-deployment/installation/software-package) to each node, choose the [deployment user](/self-hosted-deployment/manual-deployment/installation/deployment-user), and [install the RPM packages](/self-hosted-deployment/manual-deployment/installation/install-rpm-packages) corresponding to the module roles assigned to each node.
+  </Step>
+  <Step title="Prepare the nodes">
+    Give the deployment user access to the [storage devices](/self-hosted-deployment/manual-deployment/node-preparation/storage-devices) assigned to each node, then assign IP addresses and open the required ports as described in [Networking](/self-hosted-deployment/manual-deployment/node-preparation/networking).
+  </Step>
+  <Step title="Start the management services">
+    [Start the SM service](/self-hosted-deployment/manual-deployment/system-setup/start-management-services) on the node that hosts the SM, and the SNA service on every node that hosts one or more Operational Modules.
+  </Step>
+  <Step title="Connect to the System Manager">
+    Install the RegattaDB CLI, which is included in the software package, and [connect to the SM](/self-hosted-deployment/manual-deployment/system-setup/connect-to-the-system-manager).
+  </Step>
+  <Step title="Configure the system">
+    Transition the system from the **DOWN** state to the **SETUP** state, register the nodes, storage devices, and Operational Modules, and then exit the **SETUP** state to finalize and lock the deployment configuration. See [Configure and Start the System](/self-hosted-deployment/manual-deployment/system-setup/configure-and-start-the-system).
+  </Step>
+  <Step title="Start the system">
+    [Start the system](/self-hosted-deployment/manual-deployment/system-setup/configure-and-start-the-system#6-start-the-system) to transition it to the **ACTIVE** state. During this step, the Operational Modules are started and begin accepting client connections.
+  </Step>
+</Steps>
+
+During the deployment process, you use SQL management commands to communicate with the SM. For a complete reference of the SQL management commands, see the [**System Management SQL Specification**](/sql/system-management/system-states-and-commands).
+
+## Next steps
+
+Start with [Deployment Topologies](/self-hosted-deployment/manual-deployment/deployment-topologies) to plan your deployment. To see the entire process applied to a concrete system, see [Example: 10-Node Deployment](/self-hosted-deployment/manual-deployment/examples/multi-node-deployment).

@@ -1,0 +1,59 @@
+---
+title: "Software Package"
+description: "The RPM packages included in the RegattaDB self-hosted software package: modules, utilities, and clients."
+---
+
+Download the RegattaDB software package. RegattaDB is distributed as a set of RPM packages, each corresponding to a specific module or utility. Copy the required RPM packages to the nodes on which they will be installed according to your planned [deployment topology](/self-hosted-deployment/manual-deployment/deployment-topologies).
+
+The sections below show the contents of a RegattaDB software package.
+
+## Module Packages
+
+Each of the RPM packages below corresponds to one of the six [RegattaDB modules](/self-hosted-deployment/manual-deployment/regattadb-software-modules).
+
+```text
+regatta-dcm-<version>.el8.x86_64.rpm
+regatta-gdd-<version>.el8.x86_64.rpm
+regatta-rdb-<version>.el8.x86_64.rpm
+regatta-sequencer-<version>.el8.x86_64.rpm
+regatta-sm-<version>.el8.x86_64.rpm
+regatta-sna-<version>.el8.x86_64.rpm
+```
+
+## Utility Packages
+
+In addition to the RegattaDB software modules, the RegattaDB self-hosted package includes several utilities that simplify deployment, administration, backup, and troubleshooting.
+
+The following RPM packages are included:
+
+- Regatta Deployment Tool (RDT) - An automated deployment tool for provisioning and configuring RegattaDB. For detailed instructions, refer to the [**Regatta Deployment Tool (RDT)**](/self-hosted-deployment/rdt/introduction) guide.
+- Regatta Debug - A Docker-based utility for connecting to running RegattaDB systems to perform live diagnostics, troubleshooting, and debugging.
+- Regatta Benchmarks - A benchmarking tool for executing workloads against a RegattaDB system.
+- Regatta Backup & Restore (BnR) - A utility for creating backups of a RegattaDB node.
+
+```text
+regatta-rdt-<version>.el8.x86_64.rpm
+regatta-debug-<version>.el8.x86_64.rpm
+regatta-benchmarks-<version>.el8.x86_64.rpm
+regatta-bnr-<version>.el8.x86_64.rpm
+```
+
+## Client Packages
+
+The self-hosted deployment package also includes the RegattaDB client components. For installation and usage instructions, refer to [Drivers & Clients](/drivers-and-clients/connecting-applications-to-regatta).
+
+The following RPM packages are included:
+
+- Regatta Client Library
+- Regatta CLI
+- Regatta Connect - A collection of drivers, ORMs, and connectors for integrating RegattaDB with external applications, frameworks, and data platforms.
+
+```text
+regatta-cli-<version>.el8.x86_64.rpm
+regatta-client-<version>.el8.x86_64.rpm
+regatta-connect-<version>.el8.x86_64.rpm
+```
+
+## Next steps
+
+Continue to [Deployment User](/self-hosted-deployment/manual-deployment/installation/deployment-user) to decide which OS user will own the installation.
