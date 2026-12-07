@@ -1,0 +1,165 @@
+---
+title: "Install the RPM Packages"
+description: "Accept the EULA, install the RegattaDB RPM packages with yum or dnf, and review the installation directory layout."
+---
+
+Install the RPM packages from the [software package](/self-hosted-deployment/manual-deployment/installation/software-package) on each node according to the module roles assigned to it in your [deployment topology](/self-hosted-deployment/manual-deployment/deployment-topologies):
+
+| Package | Install on |
+| :-- | :-- |
+| SM | The node selected to host the SM. RegattaDB uses a single SM module |
+| SNA | Every node that will host one or more Operational Modules |
+| DCM, GDD, Sequencer, RDB | The nodes assigned to host each of these Operational Modules |
+
+## EULA Acceptance
+
+Before deploying RegattaDB, you must read and accept the **[Regatta End User License Agreement (EULA)](https://regatta.dev/eula/)**. Acceptance of the EULA is integrated into the RPM installation process and is required before the installation can be completed.
+
+- **Interactive installations** (for example, using `yum install` or `dnf install`) - You will be prompted to review and accept the EULA during installation.
+- **Automated installations** - Set the environment variable `ACCEPT_EULA=1` to indicate acceptance of the EULA and suppress the interactive prompt.
+
+## Install the Packages
+
+Install the required RegattaDB RPM packages using `yum` or `dnf`. To install with a deployment user other than the default `regatta` user, also set `REGATTA_USER` and `REGATTA_GROUP` as described in [Deployment User](/self-hosted-deployment/manual-deployment/installation/deployment-user#installing-with-a-custom-deployment-user).
+
+<Tabs>
+  <Tab title="Interactive">
+    <CodeGroup>
+
+    ```bash yum
+    sudo yum install regatta-<package-name>-<version>.el8.x86_64.rpm
+    ```
+
+    ```bash dnf
+    sudo dnf install regatta-<package-name>-<version>.el8.x86_64.rpm
+    ```
+
+    </CodeGroup>
+
+    During installation, you will be prompted to review and accept the Regatta End User License Agreement (EULA):
+
+    ```text
+    ******************************************************************************
+    Regatta End User License Agreement (EULA)
+    URL: https://regatta.dev/eula/
+    ******************************************************************************
+    To continue installation, type Y and press Enter.
+    To abort, press any other key and press Enter.
+    Accept EULA? [y/N]:
+    ```
+  </Tab>
+  <Tab title="Unattended">
+    For unattended or automated installations, pre-approve the EULA by setting the `ACCEPT_EULA=1` environment variable:
+
+    <CodeGroup>
+
+    ```bash yum
+    sudo ACCEPT_EULA=1 yum install regatta-<package-name>-<version>.el8.x86_64.rpm
+    ```
+
+    ```bash dnf
+    sudo ACCEPT_EULA=1 dnf install regatta-<package-name>-<version>.el8.x86_64.rpm
+    ```
+
+    </CodeGroup>
+  </Tab>
+</Tabs>
+
+## Installation Directories
+
+All RegattaDB RPM packages are installed under `/opt/regatta/<major.minor>`. For convenience, you can use the `/opt/regatta/current` symbolic link to reference the current installation. The tree below shows the installation directory of each module, relative to `/opt/regatta/current`.
+
+<CodeGroup>
+
+```text SM
+sm
+├── bin
+│   └── regatta_sm
+├── conf
+│   └── environment
+├── LICENSE
+├── sm_1
+│   ├── bin
+│   ├── conf
+│   ├── log -> /var/log/regatta/sm/sm_1
+│   └── repo
+└── tools
+```
+
+```text SNA
+sna
+├── bin
+│   └── regatta_sna
+├── conf
+│   └── environment
+├── LICENSE
+├── sna_1
+│   ├── bin
+│   ├── conf
+│   ├── log -> /var/log/regatta/sna/sna_1
+│   └── repo
+└── tools
+```
+
+```text RDB
+rdb
+├── bin
+│   ├── launch_gdb.sh
+│   └── regatta_rdb
+├── LICENSE
+├── rdb_1
+│   ├── bin
+│   ├── conf
+│   ├── log -> /var/log/regatta/rdb/rdb_1
+│   ├── repo
+│   └── vi
+└── tools
+```
+
+```text Sequencer
+sequencer
+├── bin
+│   ├── launch_gdb.sh
+│   └── regatta_sequencer
+├── LICENSE
+├── sequencer_1
+│   ├── bin
+│   ├── conf
+│   ├── log -> /var/log/regatta/sequencer/sequencer_1
+│   └── repo
+└── tools
+```
+
+```text DCM
+dcm
+├── bin
+│   ├── launch_gdb.sh
+│   └── regatta_dcm
+├── LICENSE
+├── dcm_1
+│   ├── bin
+│   ├── conf
+│   ├── log -> /var/log/regatta/dcm/dcm_1
+│   └── repo
+└── tools
+```
+
+```text GDD
+gdd
+├── bin
+│   ├── launch_gdb.sh
+│   └── regatta_gdd
+├── LICENSE
+├── gdd_1
+│   ├── bin
+│   ├── conf
+│   ├── log -> /var/log/regatta/gdd/gdd_1
+│   └── repo
+└── tools
+```
+
+</CodeGroup>
+
+## Next steps
+
+Continue to [Storage Devices](/self-hosted-deployment/manual-deployment/node-preparation/storage-devices) to prepare the storage that the RDB modules will use.

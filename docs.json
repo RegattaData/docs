@@ -332,16 +332,45 @@
           {
             "group": "Self-Hosted Deployment",
             "pages": [
+              "self-hosted-deployment/introduction",
+              "self-hosted-deployment/manual-deployment/regattadb-software-modules",
               "self-hosted-deployment/prerequisites"
             ]
           },
           {
             "group": "Manual Deployment",
             "pages": [
-              "self-hosted-deployment/manual-deployment/regattadb-software-modules",
-              "self-hosted-deployment/manual-deployment/prepare-for-deployment",
-              "self-hosted-deployment/manual-deployment/high-level-deployment-steps",
-              "self-hosted-deployment/manual-deployment/deployment-example"
+              "self-hosted-deployment/manual-deployment/introduction",
+              "self-hosted-deployment/manual-deployment/deployment-topologies",
+              {
+                "group": "Installation",
+                "pages": [
+                  "self-hosted-deployment/manual-deployment/installation/software-package",
+                  "self-hosted-deployment/manual-deployment/installation/deployment-user",
+                  "self-hosted-deployment/manual-deployment/installation/install-rpm-packages"
+                ]
+              },
+              {
+                "group": "Node Preparation",
+                "pages": [
+                  "self-hosted-deployment/manual-deployment/node-preparation/storage-devices",
+                  "self-hosted-deployment/manual-deployment/node-preparation/networking"
+                ]
+              },
+              {
+                "group": "System Setup",
+                "pages": [
+                  "self-hosted-deployment/manual-deployment/system-setup/start-management-services",
+                  "self-hosted-deployment/manual-deployment/system-setup/connect-to-the-system-manager",
+                  "self-hosted-deployment/manual-deployment/system-setup/configure-and-start-the-system"
+                ]
+              },
+              {
+                "group": "Examples",
+                "pages": [
+                  "self-hosted-deployment/manual-deployment/examples/multi-node-deployment"
+                ]
+              }
             ]
           },
           {
@@ -503,6 +532,20 @@
       }
     ]
   },
+  "redirects": [
+    {
+      "source": "/self-hosted-deployment/manual-deployment/prepare-for-deployment",
+      "destination": "/self-hosted-deployment/manual-deployment/introduction"
+    },
+    {
+      "source": "/self-hosted-deployment/manual-deployment/high-level-deployment-steps",
+      "destination": "/self-hosted-deployment/manual-deployment/introduction"
+    },
+    {
+      "source": "/self-hosted-deployment/manual-deployment/deployment-example",
+      "destination": "/self-hosted-deployment/manual-deployment/examples/multi-node-deployment"
+    }
+  ],
   "logo": {
     "light": "/logo/Regatta_Logo_Colors_Black_RGB_1.svg",
     "dark": "/logo/Regatta_Logo_Colors_White_RGB_1.svg"

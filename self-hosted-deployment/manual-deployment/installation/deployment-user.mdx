@@ -1,0 +1,56 @@
+---
+title: "Deployment User"
+description: "The OS user that owns the RegattaDB installation, logs, shared memory, and storage devices, and how to install with a custom one."
+---
+
+RegattaDB requires a deployment user with the appropriate ownership and permissions for the installation directories, shared memory, log directories, and storage devices.
+
+The deployment user owns the following resources:
+
+- Regatta installation directory - `/opt/regatta` - created during RPM installation
+- Shared memory directory - `/dev/shm/Regatta` - created automatically by RegattaDB at runtime
+- Log directory - `/var/log/regatta` - created during RPM installation
+- Storage devices allocated for RegattaDB
+
+## Default Deployment User
+
+During installation, the RPM packages automatically create a default deployment user and group, both named `regatta`. If you wish to use a different deployment user, follow the steps below.
+
+## Installing with a Custom Deployment User
+
+To install RegattaDB with a custom deployment user and/or group, set the `REGATTA_USER` and `REGATTA_GROUP` environment variables when installing the RPM package. Each RPM creates the OS user/group if it doesn't already exist, and applies ownership of its installed files to it.
+
+`REGATTA_USER` and `REGATTA_GROUP` must:
+
+- Not be empty
+- Not be `root`
+- Start with a letter or underscore, and contain only letters, digits, `.`, `_`, or `-`
+
+If a value doesn't meet these requirements, the installation fails immediately with an error. If either variable is left unset, it defaults to `regatta`.
+
+<Warning>
+  Use the same `REGATTA_USER`/`REGATTA_GROUP` values for every RegattaDB RPM you install. Each package independently resolves the account and applies ownership to its own files, so using inconsistent values across packages will leave some files owned by the wrong user/group.
+</Warning>
+
+### Example
+
+Given the following RPM packages:
+
+```text
+regatta-cli-<version>.el8.x86_64.rpm
+regatta-client-<version>.el8.x86_64.rpm
+```
+
+Install them with a custom deployment user and group, `myuser`/`mygroup`:
+
+```bash
+sudo REGATTA_USER=myuser REGATTA_GROUP=mygroup yum install \
+  regatta-cli-<version>.el8.x86_64.rpm \
+  regatta-client-<version>.el8.x86_64.rpm
+```
+
+If `myuser`/`mygroup` don't already exist on the system, they are created automatically as a system account (no login shell, no home directory).
+
+## Next steps
+
+Continue to [Install the RPM Packages](/self-hosted-deployment/manual-deployment/installation/install-rpm-packages).

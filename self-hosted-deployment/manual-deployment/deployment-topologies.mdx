@@ -1,0 +1,111 @@
+---
+title: "Deployment Topologies"
+description: "Module placement guidelines, common single-node and multi-node layouts, and provisioning the nodes for your deployment."
+---
+
+The first step is defining your deployment topology. The optimal topology depends on your workload profile, performance objectives, and storage requirements. RegattaDB supports a wide range of deployment configurations, allowing the system to be tailored to your specific requirements.
+
+## Module Placement Guidelines
+
+Determine which modules will run on each node. A single node may host one or more modules.
+
+- Management Modules
+  - SM - Deploy a single SM module for every RegattaDB system
+  - SNA - Deploy one agent on every node that hosts at least one Operational Module
+- Operational Modules
+  - GDD, DCM, Sequencer - Deploy one instance of each module per RegattaDB system
+  - RDB - Deploy at least one RDB module per RegattaDB system
+
+## Common Topologies
+
+Below are several common configurations.
+
+### Single Node
+
+A single-node deployment consists of a single server hosting all RegattaDB modules:
+
+<Frame>
+  <img
+    alt="RegattaDB single-node deployment"
+    title="RegattaDB single-node deployment"
+    lightAlt="Single node light"
+    darkAlt="Single node dark"
+    src="/images/regattadb-single-node.png"
+    className="dark:hidden"
+  />
+  <img
+    alt="RegattaDB single-node deployment"
+    title="RegattaDB single-node deployment"
+    lightAlt="Single node light"
+    darkAlt="Single node dark"
+    src="/images/regattadb-single-node-dark.png"
+    className="hidden dark:block"
+  />
+</Frame>
+
+### Multi-Node – Classic
+
+The most common multi-node deployment uses the following topology:
+
+- One node hosts all RegattaDB modules, as in a single-node deployment.
+- All additional nodes host both the RDB and SNA modules.
+
+<Frame>
+  <img
+    alt="RegattaDB classic multi-node deployment"
+    title="RegattaDB classic multi-node deployment"
+    lightAlt="Multi node light"
+    darkAlt="Multi node dark"
+    src="/images/regattadb-multi-node-classic.png"
+    className="dark:hidden"
+  />
+  <img
+    alt="RegattaDB classic multi-node deployment"
+    title="RegattaDB classic multi-node deployment"
+    lightAlt="Multi node light"
+    darkAlt="Multi node dark"
+    src="/images/regattadb-multi-node-classic-dark.png"
+    className="hidden dark:block"
+  />
+</Frame>
+
+### Multi-Node – Custom
+
+An example of a custom multi-node deployment, which may be common in large-scale deployments. Here module placement is spread across dedicated nodes instead of following the classic layout:
+
+- One node hosts SM, SNA, DCM, and GDD.
+- A second node hosts SNA and Sequencer.
+- Every additional node (scale-out nodes) hosts RDB and SNA.
+
+<Frame>
+  <img
+    alt="RegattaDB custom multi-node deployment"
+    title="RegattaDB custom multi-node deployment"
+    lightAlt="Custom multi node light"
+    darkAlt="Custom multi node dark"
+    src="/images/regattadb-custom-multi-node.png"
+    className="dark:hidden"
+  />
+  <img
+    alt="RegattaDB custom multi-node deployment"
+    title="RegattaDB custom multi-node deployment"
+    lightAlt="Custom multi node light"
+    darkAlt="Custom multi node dark"
+    src="/images/regattadb-custom-multi-node-dark.png"
+    className="hidden dark:block"
+  />
+</Frame>
+
+## Provision the Deployment Nodes
+
+Next, provision the nodes that will host your RegattaDB deployment, ensuring that each node meets the minimum hardware, storage, networking, and software [prerequisites](/self-hosted-deployment/prerequisites).
+
+The exact hardware requirements depend on your deployment topology and workload characteristics.
+
+<Info>
+  For guidance on sizing and configuring your RegattaDB deployment, refer to **Best Practices** or contact Regatta Support for assistance.
+</Info>
+
+## Next steps
+
+Continue to [Software Package](/self-hosted-deployment/manual-deployment/installation/software-package) to review the RPM packages you will install on the nodes.
