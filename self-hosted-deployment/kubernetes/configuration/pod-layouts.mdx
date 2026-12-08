@@ -1,0 +1,40 @@
+---
+title: "Pod Layouts"
+description: "Choose which RegattaDB modules run together in a Kubernetes Pod."
+---
+
+Set `spec.layout` when you create a `RegattaCluster`. The operator offers three layouts. Each layout defines fixed Pod groups: the operator creates one StatefulSet per group, and each Pod in that group runs the same set of modules.
+
+| Layout | Pod groups and their modules | `spec.resources` keys |
+| --- | --- | --- |
+| `Grouped` (default) | One `sm` Pod runs SM, DCM, GDD, Sequencer, and SNA. The `rdb` Pods each run RDB and SNA. | `sm`, `rdb` |
+| `Distributed` | One Pod each for `sm`, `dcm`, `gdd`, and `sequencer`, plus the `rdb` Pods. Each Pod except `sm` also runs SNA. | `sm`, `dcm`, `gdd`, `sequencer`, `rdb` |
+| `AllInOne` | One `all` Pod runs every module, including SNA and one RDB. | `all` |
+
+Choose `Grouped` to keep management modules together and size the RDB Pods separately. Choose `Distributed` when you need separate resource or scheduling settings for the management modules. Choose `AllInOne` when you want a single Pod and only need one RDB replica.
+
+## Set the layout and replica count
+
+This excerpt selects `Distributed` and creates three `rdb` Pods:
+
+```yaml
+spec:
+  layout: Distributed
+  rdb:
+    replicas: 3
+```
+
+Add these fields to a complete [RegattaCluster manifest](./overview.mdx#a-minimal-regattacluster-resource) or set them under `spec` in your Helm values. The `rdb` group uses `spec.rdb.replicas`, which defaults to `1`; every other group has one Pod. `AllInOne` requires `spec.rdb.replicas: 1`.
+
+<Note>
+  Layout and replica count cannot change after you create the resource. Choose both before applying a manifest or installing a Helm release.
+</Note>
+
+## Size and place each Pod group
+
+- Set CPU, memory, or scheduling under `spec.resources.<group>`. Use only the keys listed for your layout. Module settings such as `spec.rdb.num_threads` remain under `spec.<module>`.
+- Separate Pods can still land on the same Kubernetes node. Use [scheduling controls](./resources-and-scheduling.mdx#schedule-pods) such as node selectors or Pod anti-affinity to control where they run.
+- Module ports must not conflict within a Pod. Modules in different Pods can reuse ports.
+- Each `<cluster>-<group>` name must be a DNS label of at most 52 characters. Allow room for the longest group name in your layout, such as `sequencer` in `Distributed`.
+
+See [Resources & Scheduling](./resources-and-scheduling.mdx) for per-group defaults and minimums, and [Values and Deployment Profiles](/self-hosted-deployment/kubernetes/helm/values-and-profiles) for the corresponding Helm profiles.

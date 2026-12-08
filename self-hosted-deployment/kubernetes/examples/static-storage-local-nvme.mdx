@@ -75,7 +75,10 @@ If you have raw devices on more than one Kubernetes node, repeat this pattern on
 
 ## 3. Point your `RegattaCluster` resource at these `PersistentVolumes`
 
+Use the following fields under `spec`. This example uses the `Grouped` [layout](../configuration/pod-layouts.mdx), so both devices go to the `rdb` Pod rather than the management Pod.
+
 ```yaml
+layout: Grouped
 rdb:
   replicas: 1
   devices: 2
@@ -88,7 +91,7 @@ rdb:
         regatta.dev/cluster: my-regattadb
 ```
 
-With Helm, put the same `rdb` block under `spec` in your values file; see [Create a `RegattaCluster` with Helm](/self-hosted-deployment/kubernetes/helm/create-regattacluster).
+With Helm, put the same `layout` and `rdb` fields under `spec` in your values file; see [Create a `RegattaCluster` with Helm](/self-hosted-deployment/kubernetes/helm/create-regattacluster).
 
 ## 4. Apply and verify
 

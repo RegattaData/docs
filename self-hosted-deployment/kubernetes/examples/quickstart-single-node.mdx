@@ -11,7 +11,7 @@ This page walks you through creating your first `RegattaCluster` resource. Make 
 
 ## 1. Create a `RegattaCluster` resource
 
-A minimal `RegattaCluster` resource looks like this:
+This example uses `Grouped` with one RDB replica. A single Kubernetes node can host both Pods; check that it has enough allocatable resources for both. To run every module in one Pod instead, see the `AllInOne` [layout](../configuration/pod-layouts.mdx).
 
 ```yaml
 apiVersion: regatta.dev/<crd-api-version>
@@ -20,6 +20,7 @@ metadata:
   name: my-regattadb
   namespace: <namespace>
 spec:
+  layout: Grouped
   image:
     repository: registry.example.com/regatta-db
     tag: "<version>"
@@ -58,7 +59,7 @@ kubectl -n <namespace> wait --for=condition=Ready \
 | --- | --- |
 | `get rgc` | The `RegattaCluster` resources in the namespace; `my-regattadb` should be listed |
 | `get rgc my-regattadb -o yaml` | The full resource: your `spec` with defaults applied, and the `status` the operator reports |
-| `get statefulsets,...,pvc` | Every resource the operator generated for `my-regattadb`. Expect the SM Pod and one RDB Pod per replica to become `Running`, and every PVC to become `Bound` |
+| `get statefulsets,...,pvc` | Expect `my-regattadb-sm-0` and `my-regattadb-rdb-0` to become `Running`, and every PVC to become `Bound` |
 | `wait --for=condition=Ready` | Waits until the `Ready` condition is `True`, then prints `condition met`. If it times out, see [Troubleshooting](/self-hosted-deployment/kubernetes/troubleshooting) |
 
 <Note>

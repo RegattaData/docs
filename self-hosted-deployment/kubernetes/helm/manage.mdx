@@ -29,7 +29,7 @@ kubectl -n <namespace> rollout status deployment/regatta-operator
 | `helm upgrade` | Replaces the operator Deployment and prints `STATUS: deployed`. Pass your values file on every upgrade, so the release always matches it |
 | `rollout status` | Prints `successfully rolled out` once the new operator is running |
 
-Existing `RegattaCluster` resources keep running. See [Upgrading the operator](/self-hosted-deployment/kubernetes/operations#upgrading-the-operator) for what an upgrade does and does not change.
+After the operator rolls out, it reconciles the `RegattaCluster` resources it manages. See [Upgrading the operator](/self-hosted-deployment/kubernetes/operations#upgrading-the-operator) to understand the effect of those changes.
 
 ## Change a `RegattaCluster`
 
@@ -40,7 +40,7 @@ helm upgrade my-regattadb ./charts/regattacluster \
   --namespace <namespace> -f regattadb-values.yaml
 ```
 
-Helm updates the `RegattaCluster` resource and prints `STATUS: deployed`; the operator then applies the change. Only the fields listed in [Making supported changes](/self-hosted-deployment/kubernetes/operations#making-supported-changes) can change: Helm cannot change an immutable field any more than `kubectl` can. Changing `profile`, or upgrading to a chart version with a different baseline or profile, can change immutable fields, so preview the result with `helm template` first. `helm rollback` re-applies an earlier revision of the manifest under the same rules; it does not restore data.
+Helm updates the `RegattaCluster` resource and prints `STATUS: deployed`; the operator then applies the change. Only the fields listed in [Making supported changes](/self-hosted-deployment/kubernetes/operations#making-supported-changes) can change. Preview the result with `helm template` and confirm that it preserves immutable fields such as the layout and RDB replica count. A change to `profile` or the chart baseline can affect those fields even when you haven't changed them under `spec`. `helm rollback` re-applies an earlier revision of the manifest under the same rules; it does not restore data.
 
 To see what a release currently holds:
 

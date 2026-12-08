@@ -1,31 +1,27 @@
 ---
 title: "Resources & Scheduling"
-description: "Size CPU and RAM for the SM and RDB Pods, and control where they are scheduled."
+description: "Size CPU and RAM for each Pod group and control where its Pods are scheduled."
 ---
 
 ## Configure CPU and RAM
 
-`spec.resources.sm` and `spec.resources.rdb` set the total CPU and RAM for the SM Pod and every RDB Pod.
+Set `requests.cpu`, `requests.memory`, `limits.cpu`, and `limits.memory` under `spec.resources.<group>`. The settings apply to each Pod in that group, not to the group as a whole. Use only the groups in your [Pod layout](./pod-layouts.mdx). All four fields are optional; the operator fills in omitted values from these defaults:
 
-| Field | Required | Description |
+| Layout and group | CPU | Memory |
 | --- | --- | --- |
-| `spec.resources.sm.requests.cpu` / `.memory` | Required if `spec.resources.sm` is set | Requested CPU and RAM for the SM Pod |
-| `spec.resources.sm.limits.cpu` / `.memory` | Required if `spec.resources.sm` is set | CPU and RAM limits for the SM Pod |
-| `spec.resources.rdb.requests.cpu` / `.memory` | Required if `spec.resources.rdb` is set | Requested CPU and RAM for every RDB Pod |
-| `spec.resources.rdb.limits.cpu` / `.memory` | Required if `spec.resources.rdb` is set | CPU and RAM limits for every RDB Pod |
+| `Grouped`: `sm` | `4` | `1750M` |
+| `Distributed`: `sm` | `1` | `500M` |
+| `Distributed`: `dcm` | `1` | `650M` |
+| `Distributed`: `gdd` | `1` | `600M` |
+| `Distributed`: `sequencer` | `4` | `600M` |
+| `Grouped` or `Distributed`: `rdb` | `4` | `16Gi` |
+| `AllInOne`: `all` | `7` | `16Gi` |
 
-Both sections are optional. If you omit one, the operator applies these defaults to both `requests` and `limits`:
-
-| Pod | CPU | Memory |
-| --- | --- | --- |
-| SM Pod | `4` | `2Gi` |
-| Every RDB Pod | `4` | `16Gi` |
-
-These defaults are also the minimums. Values below them are rejected.
+These defaults are also the minimums, except that a `Distributed` `sequencer` Pod can use `2` CPUs with `spec.sequencer.num_threads: 2`. Requests cannot exceed limits.
 
 Because requests and limits are always set, a RegattaDB Pod never runs in the Kubernetes `BestEffort` QoS class.
 
-The operator cannot discover your Kubernetes node hardware, so it never sizes a Pod beyond these defaults. Set `spec.resources.sm` and `spec.resources.rdb` yourself when your workload needs more.
+Defaults are not workload sizing recommendations. Set requests and limits for the relevant group when your workload needs more.
 
 ### Quantity notation
 
@@ -48,8 +44,8 @@ CPU and RAM are set at two levels:
 
 | Setting | Level | What it controls | If you omit it |
 | --- | --- | --- | --- |
-| `num_threads`, `ram_MB` | RegattaDB, per module | How much CPU and RAM RegattaDB plans for that module | RegattaDB's System Manager assigns the values automatically |
-| `spec.resources.sm`, `spec.resources.rdb` | Kubernetes, per Pod | The boundary Kubernetes enforces around the whole Pod | The operator applies the default minimums |
+| `num_threads`, `ram_MB` | RegattaDB, per module | How much CPU and RAM RegattaDB plans for that module | Defaults depend on the module; see below |
+| `spec.resources.<group>` | Kubernetes, per Pod | CPU and memory requests and limits for each Pod in the group | The operator applies the group defaults |
 
 You can size a Pod with `spec.resources` without setting `num_threads` or `ram_MB` on any module.
 
@@ -60,14 +56,7 @@ If you do set `num_threads` or `ram_MB`, the Pod's `spec.resources` must cover t
 | `cpu` | The largest `num_threads` of any module in the Pod | Modules share the Pod's CPU |
 | `memory` | The sum of `ram_MB` across all modules in the Pod | Each module needs its own dedicated RAM |
 
-The modules that count toward each section are the modules that run in that Pod:
-
-| Section | Modules |
-| --- | --- |
-| `spec.resources.sm` | SM, SNA, GDD, DCM, Sequencer |
-| `spec.resources.rdb` | SNA, RDB |
-
-SNA runs in both Pods, so its settings count toward both sections.
+Count every module hosted by that Pod, including its automatically added SNA, if present. Default module RAM is `500` MB for SM, `350` MB for DCM, and `300` MB each for GDD, Sequencer, and SNA. SM, DCM, and GDD default to one thread; Sequencer defaults to four. For RDB, omitted or zero `num_threads` uses the hosting Pod's CPU request rounded up to a whole core. If you omit `spec.rdb.ram_MB`, SM assigns the RDB module's RAM. The `16Gi` minimum is for the whole RDB-bearing Pod, not just the RDB process.
 
 For example, take an RDB Pod with these module settings:
 
@@ -92,11 +81,11 @@ A Pod that stays `Pending` while otherwise healthy often means that no Kubernete
 
 ### Shared memory volume
 
-There is no separate field to size RegattaDB's memory-backed `/dev/shm` volume. The operator sets its `sizeLimit` to the Pod's effective `requests.memory`: `spec.resources.sm.requests.memory` for the SM Pod, and `spec.resources.rdb.requests.memory` for every RDB Pod.
+There is no separate field to size RegattaDB's memory-backed `/dev/shm` volume. Its `sizeLimit` equals the Pod's effective `requests.memory` for its group.
 
 ## Schedule Pods
 
-Use `spec.resources.sm.scheduling` and `spec.resources.rdb.scheduling` to influence where the operator's SM and RDB Pods run. These are standard Kubernetes Pod scheduling settings; omit any setting you do not need:
+Use `spec.resources.<group>.scheduling` to control where Pods in a group can run. These are standard Kubernetes Pod scheduling settings; omit any setting you do not need:
 
 | Field | Effect |
 | --- | --- |
@@ -105,7 +94,7 @@ Use `spec.resources.sm.scheduling` and `spec.resources.rdb.scheduling` to influe
 | `affinity` | Sets Kubernetes node-affinity, Pod-affinity, or Pod-anti-affinity rules. |
 | `topologySpreadConstraints` | Controls how matching Pods are distributed across topology domains such as zones or nodes. |
 
-For example, this places RDB Pods only on nodes labeled for database workloads, tolerates a matching taint, and spreads matching RDB Pods across availability zones:
+For `Grouped` or `Distributed`, this places RDB Pods only on nodes labeled for database workloads, tolerates a matching taint, and spreads matching RDB Pods across availability zones:
 
 ```yaml
 spec:
@@ -125,7 +114,7 @@ spec:
             whenUnsatisfiable: DoNotSchedule
             labelSelector:
               matchLabels:
-                app.kubernetes.io/component: rdb
+                regatta.dev/module-rdb: "true"
 ```
 
-The same fields and structure can be placed under `spec.resources.sm.scheduling` to apply to the combined SM Pod. Affinity, tolerations, and topology spread constraints use Kubernetes `PodSpec` syntax; refer to your Kubernetes documentation for available operators and details.
+Use the corresponding resource key to schedule a different group, such as `spec.resources.all.scheduling` for `AllInOne`. Pods have a `regatta.dev/module-<module>: "true"` label for each module they host, so the selector can target a module regardless of layout.

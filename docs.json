@@ -437,6 +437,7 @@
                 "group": "Configuration",
                 "pages": [
                   "self-hosted-deployment/kubernetes/configuration/overview",
+                  "self-hosted-deployment/kubernetes/configuration/pod-layouts",
                   "self-hosted-deployment/kubernetes/configuration/storage",
                   "self-hosted-deployment/kubernetes/configuration/networking",
                   "self-hosted-deployment/kubernetes/configuration/security-and-lifecycle",

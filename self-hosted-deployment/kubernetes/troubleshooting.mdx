@@ -18,7 +18,7 @@ If a `helm` command itself fails, see [Helm errors](/self-hosted-deployment/kube
 
 The CRD schema or an immutability rule rejected your change before the operator ever saw it.
 
-**Solution:** check the error Kubernetes printed; it names the field to fix.
+**Solution:** check the error Kubernetes printed; it names the field to fix. Check that `spec.resources` uses only the keys for your [layout](./configuration/pod-layouts.mdx) and that `AllInOne` uses one RDB replica. If the error reports an immutable field, changing the Helm profile does not bypass that restriction.
 
 ## `StorageReady` is `False`
 
@@ -33,13 +33,13 @@ kubectl -n <namespace> describe pvc <pvc-name>
 
 ## `KubernetesReady` is `False`
 
-One or both `StatefulSets` haven't finished rolling out, or their Pods aren't `Running` and `Ready` yet.
+One or more StatefulSets for the selected layout haven't finished rolling out, or their Pods aren't `Running` and `Ready` yet.
 
 **Solution:** check `StatefulSet` rollout and Pod scheduling, image pulls, init containers, and readiness:
 
 ```sh
-kubectl -n <namespace> rollout status statefulset/my-regattadb-sm
-kubectl -n <namespace> rollout status statefulset/my-regattadb-rdb
+kubectl -n <namespace> get statefulsets -l app.kubernetes.io/instance=my-regattadb
+kubectl -n <namespace> rollout status statefulset/<statefulset-name>
 kubectl -n <namespace> get pods -l app.kubernetes.io/instance=my-regattadb
 kubectl -n <namespace> describe pod <pod-name>
 ```
@@ -53,6 +53,8 @@ Kubernetes is healthy; RegattaDB itself is not confirmed healthy yet.
 ```sh
 kubectl -n <namespace> logs deployment/regatta-operator
 ```
+
+If the operator reports a topology mismatch, compare the selected layout and `status.endpoints.pods` with the module and device observations. The operator does not reconfigure a mismatched topology automatically.
 
 <Danger>
   Never print the contents of the credentials Secret while troubleshooting; nothing in it is needed to diagnose any of these conditions.

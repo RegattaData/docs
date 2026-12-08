@@ -3,7 +3,7 @@ title: "Configuration Overview"
 description: "The `RegattaCluster` resource: object header, image, and module settings."
 ---
 
-Everything you configure resides in a single `RegattaCluster` resource. This page covers the fields set for every deployment: the object header, RegattaDB image, and per-module settings. See [Storage](./storage.mdx), [Networking](./networking.mdx), [Security & Lifecycle](./security-and-lifecycle.mdx), and [Resources & Scheduling](./resources-and-scheduling.mdx) for the rest of the `spec`.
+Everything you configure resides in a single `RegattaCluster` resource. Start by choosing a [Pod layout](./pod-layouts.mdx), then configure the image, module settings, and storage. See [Networking](./networking.mdx), [Security & Lifecycle](./security-and-lifecycle.mdx), and [Resources & Scheduling](./resources-and-scheduling.mdx) for the rest of the `spec`.
 
 ## A minimal `RegattaCluster` resource
 
@@ -18,7 +18,6 @@ spec:
     repository: registry.example.com/regatta-db
     tag: "<version>"
   rdb:
-    replicas: 1
     blockStorage:
       size: 350Gi
   repoStorage:
@@ -27,7 +26,7 @@ spec:
     size: 10Gi
 ```
 
-`spec.image`, `spec.rdb`, `spec.repoStorage`, and `spec.logs` are required. The rest of this page, and the pages that follow, walk through every field. See [Quickstart: Single-Node `RegattaCluster`](../examples/quickstart-single-node.mdx) to apply this example end to end. To create the same resource from a Helm values file instead, see [Create a `RegattaCluster` with Helm](/self-hosted-deployment/kubernetes/helm/create-regattacluster).
+`spec.image`, `spec.rdb`, `spec.repoStorage`, and `spec.logs` are required. This manifest uses the defaults: `spec.layout: Grouped` and `spec.rdb.replicas: 1`. See [Quickstart: Single-Node `RegattaCluster`](../examples/quickstart-single-node.mdx) for a raw manifest walkthrough, or [Create a `RegattaCluster` with Helm](/self-hosted-deployment/kubernetes/helm/create-regattacluster) for the Helm equivalent.
 
 ## Configure the object header
 
@@ -35,7 +34,7 @@ spec:
 | --- | --- |
 | `apiVersion` | `regatta.dev/<crd-api-version>` |
 | `kind` | `RegattaCluster` |
-| `metadata.name` | A unique, DNS-compatible name. It is used to name every generated resource, so keep the total generated names under 63 characters |
+| `metadata.name` | A unique, DNS-compatible name. The combined `<cluster>-<group>` name must fit within 52 characters; see [Pod Layouts](./pod-layouts.mdx) |
 | `metadata.namespace` | The namespace where you installed the operator |
 
 ## Configure the image
@@ -48,7 +47,7 @@ spec:
 | `spec.image.pullPolicy` | `IfNotPresent` | `Always`, `IfNotPresent`, or `Never` |
 | `spec.image.pullSecrets` | Optional | Names of image-pull Secrets in your namespace, for a private image repository |
 
-Changing `spec.image` updates the affected `StatefulSet` and triggers a native Kubernetes rolling update: Pods are replaced one at a time, waiting for each replacement Pod to become `Ready` before moving to the next. For the SM Pod (a single replica) this means one restart; for RDB, replicas are replaced one at a time so the others keep serving. You cannot control the pace or order of this rollout. The image must provide `/opt/regatta/current` as a symlink to its release directory.
+Changing `spec.image` triggers a Kubernetes rolling update in each affected StatefulSet. Within a StatefulSet, Kubernetes replaces Pods one at a time, waiting for each replacement to become `Ready`. A single-Pod group has no other replica to keep its modules running during the restart. The image must provide `/opt/regatta/current` as a symlink to its release directory.
 
 ## Configure module settings
 
@@ -78,10 +77,12 @@ Default ports:
 `config/examples/` in the release package includes:
 
 - `regatta-minimal.yaml`: the smallest example, shown above.
-- `regatta-full.yaml`: a comprehensive example that sets every configurable field, across every module, storage setting, and resource profile. Use it as a field-by-field reference, not as sizing guidance.
+- `regatta-full.yaml`: a detailed `Grouped` example. Use it as a field reference, not as sizing guidance.
+- `regatta-all-in-one.yaml` and `regatta-all-in-one-full.yaml`: minimal and detailed `AllInOne` examples.
+- `regatta-distributed.yaml` and `regatta-distributed-full.yaml`: minimal and detailed `Distributed` examples.
 - `regatta-static-storage.yaml`: uses pre-created `PersistentVolumes` for RDB block storage instead of a `StorageClass`, with more than a single raw block device per RDB Pod. See [Example: Two Local NVMe Devices, One RDB Replica](../examples/static-storage-local-nvme.mdx) for a full walkthrough.
 
-With Helm, the chart baseline takes the place of`regatta-minimal.yaml,` and the commented example in `charts/regattacluster/values.yaml` shows the commonly set fields; see [Values and deployment profiles](/self-hosted-deployment/kubernetes/helm/values-and-profiles).
+With Helm, the chart baseline takes the place of `regatta-minimal.yaml`, and the commented example in `charts/regattacluster/values.yaml` shows the commonly set fields; see [Values and deployment profiles](/self-hosted-deployment/kubernetes/helm/values-and-profiles).
 
 ## Next steps
 
