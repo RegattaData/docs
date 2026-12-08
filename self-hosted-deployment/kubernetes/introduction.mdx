@@ -63,6 +63,36 @@ The diagram shows the default `Grouped` layout:
   />
 </Frame>
 
+The `Distributed` layout gives SM, DCM, GDD, and Sequencer their own Pods, plus one Pod per RDB replica:
+
+<Frame>
+  <img
+    alt="Distributed layout: SM runs alone; DCM, GDD, Sequencer, and each RDB replica run in separate Pods, each with SNA."
+    src="/images/regattadb-kubernetes-pods-distributed.svg"
+    className="dark:hidden"
+  />
+  <img
+    alt="Distributed layout: SM runs alone; DCM, GDD, Sequencer, and each RDB replica run in separate Pods, each with SNA."
+    src="/images/regattadb-kubernetes-pods-distributed-dark.svg"
+    className="hidden dark:block"
+  />
+</Frame>
+
+The `AllInOne` layout runs every module, including one RDB replica, in a single Pod:
+
+<Frame>
+  <img
+    alt="AllInOne layout: SM, SNA, DCM, GDD, Sequencer, and one RDB replica share a single Pod."
+    src="/images/regattadb-kubernetes-pods-all-in-one.svg"
+    className="dark:hidden"
+  />
+  <img
+    alt="AllInOne layout: SM, SNA, DCM, GDD, Sequencer, and one RDB replica share a single Pod."
+    src="/images/regattadb-kubernetes-pods-all-in-one-dark.svg"
+    className="hidden dark:block"
+  />
+</Frame>
+
 Each Pod gets a dedicated Kubernetes Service. The operator also provides stable SM and aggregate RDB Services across layouts; see [Networking](./configuration/networking.mdx).
 
 A **Kubernetes node** is a physical or virtual machine in your Kubernetes cluster. It is a different concept from the node used in manual RegattaDB deployment guides: a single Kubernetes node can run many Pods at once, including Pods belonging to other applications, and Kubernetes decides which node each Pod runs on and can move a Pod to a different node later. You do not assign RegattaDB modules to specific Kubernetes nodes yourself, though you can influence which Kubernetes nodes the operator's Pods are eligible to run on using standard scheduling controls; see [Schedule Pods](/self-hosted-deployment/kubernetes/configuration/resources-and-scheduling#schedule-pods).

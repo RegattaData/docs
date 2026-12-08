@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500">
+  <defs>
+    <style>
+      .pod-title { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-weight: 700; font-size: 16.5px; fill: #0E1E25; }
+      .mod-label { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-weight: 700; font-size: 13.5px; fill: #0E1E25; }
+      .ellipsis { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-weight: 700; font-size: 28px; fill: #4D5E66; letter-spacing: 3px; }
+    </style>
+    <g id="hex-icon">
+      <polygon points="12,3 21,8 21,18 12,23 3,18 3,8" stroke="#2A454E" stroke-width="1.8" fill="none" stroke-linejoin="round" />
+      <rect x="7.5" y="8.5" width="9" height="9" rx="1.5" stroke="#2A454E" stroke-width="1.2" fill="none" />
+      <line x1="12" y1="8.5" x2="12" y2="17.5" stroke="#2A454E" stroke-width="1.2" />
+      <line x1="7.5" y1="13" x2="16.5" y2="13" stroke="#2A454E" stroke-width="1.2" />
+    </g>
+    <g id="teal-badge">
+      <circle cx="0" cy="0" r="17" fill="#0C6974" />
+      <rect x="-8.5" y="-6.5" width="17" height="13" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.6" />
+      <line x1="-5" y1="-2" x2="5" y2="-2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" />
+      <line x1="-5" y1="2" x2="5" y2="2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" />
+    </g>
+    <g id="orange-badge">
+      <circle cx="0" cy="0" r="17" fill="#D05432" />
+      <rect x="-8.5" y="-6.5" width="17" height="13" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.6" />
+      <line x1="-5" y1="-2" x2="5" y2="-2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" />
+      <line x1="-5" y1="2" x2="5" y2="2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" />
+    </g>
+  </defs>
+
+  <rect width="1200" height="500" fill="#F4F9F9" />
+  <rect x="22" y="22" width="1156" height="456" rx="22" ry="22" fill="none" stroke="#88A5AC" stroke-width="1.5" stroke-dasharray="8,5" />
+
+  
+  <g transform="translate(48, 44)">
+    <rect width="256" height="204" rx="14" ry="14" fill="#FFFFFF" stroke="#C9D6D9" stroke-width="1.2" />
+    <use href="#hex-icon" x="16" y="12" />
+    <text x="47" y="29" class="pod-title">SM Pod</text>
+    <line x1="16" y1="44" x2="240" y2="44" stroke="#E3ECEE" stroke-width="1" />
+    <rect x="16" y="54" width="224" height="52" rx="8" ry="8" fill="#EAF5F5" />
+    <use href="#teal-badge" x="44" y="80" />
+    <text x="76" y="85" class="mod-label">SM</text>
+  </g>
+
+  
+  <g transform="translate(330, 44)">
+    <rect width="256" height="204" rx="14" ry="14" fill="#FFFFFF" stroke="#C9D6D9" stroke-width="1.2" />
+    <use href="#hex-icon" x="16" y="12" />
+    <text x="47" y="29" class="pod-title">DCM Pod</text>
+    <line x1="16" y1="44" x2="240" y2="44" stroke="#E3ECEE" stroke-width="1" />
+    <rect x="16" y="54" width="224" height="52" rx="8" ry="8" fill="#EAF5F5" />
+    <use href="#teal-badge" x="44" y="80" />
+    <text x="76" y="85" class="mod-label">SNA</text>
+    <rect x="16" y="114" width="224" height="52" rx="8" ry="8" fill="#FDF1EC" />
+    <use href="#orange-badge" x="44" y="140" />
+    <text x="76" y="145" class="mod-label">DCM</text>
+  </g>
+
+  
+  <g transform="translate(612, 44)">
+    <rect width="256" height="204" rx="14" ry="14" fill="#FFFFFF" stroke="#C9D6D9" stroke-width="1.2" />
+    <use href="#hex-icon" x="16" y="12" />
+    <text x="47" y="29" class="pod-title">GDD Pod</text>
+    <line x1="16" y1="44" x2="240" y2="44" stroke="#E3ECEE" stroke-width="1" />
+    <rect x="16" y="54" width="224" height="52" rx="8" ry="8" fill="#EAF5F5" />
+    <use href="#teal-badge" x="44" y="80" />
+    <text x="76" y="85" class="mod-label">SNA</text>
+    <rect x="16" y="114" width="224" height="52" rx="8" ry="8" fill="#FDF1EC" />
+    <use href="#orange-badge" x="44" y="140" />
+    <text x="76" y="145" class="mod-label">GDD</text>
+  </g>
+
+  
+  <g transform="translate(894, 44)">
+    <rect width="256" height="204" rx="14" ry="14" fill="#FFFFFF" stroke="#C9D6D9" stroke-width="1.2" />
+    <use href="#hex-icon" x="16" y="12" />
+    <text x="47" y="29" class="pod-title">Sequencer Pod</text>
+    <line x1="16" y1="44" x2="240" y2="44" stroke="#E3ECEE" stroke-width="1" />
+    <rect x="16" y="54" width="224" height="52" rx="8" ry="8" fill="#EAF5F5" />
+    <use href="#teal-badge" x="44" y="80" />
+    <text x="76" y="85" class="mod-label">SNA</text>
+    <rect x="16" y="114" width="224" height="52" rx="8" ry="8" fill="#FDF1EC" />
+    <use href="#orange-badge" x="44" y="140" />
+    <text x="76" y="145" class="mod-label">SEQ</text>
+  </g>
+
+  
+  <g transform="translate(115, 276)">
+    <rect width="236" height="176" rx="14" ry="14" fill="#FFFFFF" stroke="#C9D6D9" stroke-width="1.2" />
+    <use href="#hex-icon" x="16" y="12" />
+    <text x="47" y="29" class="pod-title">RDB Pod 1</text>
+    <line x1="16" y1="44" x2="220" y2="44" stroke="#E3ECEE" stroke-width="1" />
+    <rect x="16" y="54" width="204" height="52" rx="8" ry="8" fill="#EAF5F5" />
+    <use href="#teal-badge" x="44" y="80" />
+    <text x="76" y="85" class="mod-label">SNA</text>
+    <rect x="16" y="112" width="204" height="52" rx="8" ry="8" fill="#FDF1EC" />
+    <use href="#orange-badge" x="44" y="138" />
+    <text x="76" y="143" class="mod-label">RDB</text>
+  </g>
+
+  
+  <g transform="translate(415, 276)">
+    <rect width="236" height="176" rx="14" ry="14" fill="#FFFFFF" stroke="#C9D6D9" stroke-width="1.2" />
+    <use href="#hex-icon" x="16" y="12" />
+    <text x="47" y="29" class="pod-title">RDB Pod 2</text>
+    <line x1="16" y1="44" x2="220" y2="44" stroke="#E3ECEE" stroke-width="1" />
+    <rect x="16" y="54" width="204" height="52" rx="8" ry="8" fill="#EAF5F5" />
+    <use href="#teal-badge" x="44" y="80" />
+    <text x="76" y="85" class="mod-label">SNA</text>
+    <rect x="16" y="112" width="204" height="52" rx="8" ry="8" fill="#FDF1EC" />
+    <use href="#orange-badge" x="44" y="138" />
+    <text x="76" y="143" class="mod-label">RDB</text>
+  </g>
+
+  
+  <text x="730" y="372" class="ellipsis" text-anchor="middle">···</text>
+
+  
+  <g transform="translate(845, 276)">
+    <rect width="236" height="176" rx="14" ry="14" fill="#FFFFFF" stroke="#C9D6D9" stroke-width="1.2" />
+    <use href="#hex-icon" x="16" y="12" />
+    <text x="47" y="29" class="pod-title">RDB Pod N</text>
+    <line x1="16" y1="44" x2="220" y2="44" stroke="#E3ECEE" stroke-width="1" />
+    <rect x="16" y="54" width="204" height="52" rx="8" ry="8" fill="#EAF5F5" />
+    <use href="#teal-badge" x="44" y="80" />
+    <text x="76" y="85" class="mod-label">SNA</text>
+    <rect x="16" y="112" width="204" height="52" rx="8" ry="8" fill="#FDF1EC" />
+    <use href="#orange-badge" x="44" y="138" />
+    <text x="76" y="143" class="mod-label">RDB</text>
+  </g>
+</svg>
