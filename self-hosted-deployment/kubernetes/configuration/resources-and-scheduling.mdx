@@ -5,19 +5,20 @@ description: "Size CPU and RAM for each Pod group and control where its Pods are
 
 ## Configure CPU and RAM
 
-Set `requests.cpu`, `requests.memory`, `limits.cpu`, and `limits.memory` under `spec.resources.<group>`. The settings apply to each Pod in that group, not to the group as a whole. Use only the groups in your [Pod layout](./pod-layouts.mdx). All four fields are optional; the operator fills in omitted values from these defaults:
+Set `requests.cpu`, `requests.memory`, `limits.cpu`, and `limits.memory` under `spec.resources.<group>`. The settings apply to each Pod in that group, not to the group as a whole. Use only the groups in your [Pod layout](./pod-layouts.mdx). All four fields are optional; the operator fills in omitted values from these defaults and minimums:
 
-| Layout and group | CPU | Memory |
-| --- | --- | --- |
-| `Grouped`: `sm` | `4` | `1750M` |
-| `Distributed`: `sm` | `1` | `500M` |
-| `Distributed`: `dcm` | `1` | `650M` |
-| `Distributed`: `gdd` | `1` | `600M` |
-| `Distributed`: `sequencer` | `4` | `600M` |
-| `Grouped` or `Distributed`: `rdb` | `4` | `16Gi` |
-| `AllInOne`: `all` | `7` | `16Gi` |
+| Layout and group | Default CPU | Minimum CPU | Default memory | Minimum memory |
+| --- | --- | --- | --- | --- |
+| `Grouped`: `sm` | `4` | `4` | `1750M` | `1750M` |
+| `Grouped`: `rdb` | `4` | `4` | `16Gi` | `16Gi` |
+| `Distributed`: `sm` | `1` | `1` | `500M` | `500M` |
+| `Distributed`: `dcm` | `1` | `1` | `650M` | `650M` |
+| `Distributed`: `gdd` | `1` | `1` | `600M` | `600M` |
+| `Distributed`: `sequencer` | `4` | `2` | `600M` | `600M` |
+| `Distributed`: `rdb` | `4` | `4` | `16Gi` | `16Gi` |
+| `AllInOne`: `all` | `7` | `7` | `16Gi` | `16Gi` |
 
-These defaults are also the minimums, except that a `Distributed` `sequencer` Pod can use `2` CPUs with `spec.sequencer.num_threads: 2`. Requests cannot exceed limits.
+A `Distributed` `sequencer` Pod can use its `2` CPU minimum with `spec.sequencer.num_threads: 2`. Requests cannot exceed limits.
 
 Because requests and limits are always set, a RegattaDB Pod never runs in the Kubernetes `BestEffort` QoS class.
 
@@ -44,7 +45,7 @@ CPU and RAM are set at two levels:
 
 | Setting | Level | What it controls | If you omit it |
 | --- | --- | --- | --- |
-| `num_threads`, `ram_MB` | RegattaDB, per module | How much CPU and RAM RegattaDB plans for that module | Defaults depend on the module; see below |
+| `num_threads`, `ram_MB` | RegattaDB, per module | How much CPU and RAM RegattaDB plans for that module | Defaults depend on the module |
 | `spec.resources.<group>` | Kubernetes, per Pod | CPU and memory requests and limits for each Pod in the group | The operator applies the group defaults |
 
 You can size a Pod with `spec.resources` without setting `num_threads` or `ram_MB` on any module.
@@ -55,8 +56,6 @@ If you do set `num_threads` or `ram_MB`, the Pod's `spec.resources` must cover t
 | --- | --- | --- |
 | `cpu` | The largest `num_threads` of any module in the Pod | Modules share the Pod's CPU |
 | `memory` | The sum of `ram_MB` across all modules in the Pod | Each module needs its own dedicated RAM |
-
-Count every module hosted by that Pod, including its automatically added SNA, if present. Default module RAM is `500` MB for SM, `350` MB for DCM, and `300` MB each for GDD, Sequencer, and SNA. SM, DCM, and GDD default to one thread; Sequencer defaults to four. For RDB, omitted or zero `num_threads` uses the hosting Pod's CPU request rounded up to a whole core. If you omit `spec.rdb.ram_MB`, SM assigns the RDB module's RAM. The `16Gi` minimum is for the whole RDB-bearing Pod, not just the RDB process.
 
 For example, take an RDB Pod with these module settings:
 

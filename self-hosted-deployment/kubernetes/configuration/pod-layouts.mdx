@@ -3,6 +3,8 @@ title: "Pod Layouts"
 description: "Choose which RegattaDB modules run together in a Kubernetes Pod."
 ---
 
+Pod layouts let you control the topology of a RegattaDB system by choosing which modules run together in each Pod. This determines how you scale the deployment and allocate Pod resources.
+
 Set `spec.layout` when you create a `RegattaCluster`. The operator offers three layouts. Each layout defines fixed Pod groups: the operator creates one StatefulSet per group, and each Pod in that group runs the same set of modules.
 
 | Layout | Pod groups and their modules | `spec.resources` keys |
@@ -11,11 +13,76 @@ Set `spec.layout` when you create a `RegattaCluster`. The operator offers three 
 | `Distributed` | One Pod each for `sm`, `dcm`, `gdd`, and `sequencer`, plus the `rdb` Pods. Each Pod except `sm` also runs SNA. | `sm`, `dcm`, `gdd`, `sequencer`, `rdb` |
 | `AllInOne` | One `all` Pod runs every module, including SNA and one RDB. | `all` |
 
-Choose `Grouped` to keep management modules together and size the RDB Pods separately. Choose `Distributed` when you need separate resource or scheduling settings for the management modules. Choose `AllInOne` when you want a single Pod and only need one RDB replica.
+The `Grouped` layout groups the management modules in one Pod and runs each RDB replica in a separate Pod:
+
+<Frame>
+  <img
+    alt="RegattaDB Grouped Pod layout"
+    title="RegattaDB Grouped Pod layout"
+    src="/images/regattadb-kubernetes-pods.png"
+    className="dark:hidden"
+  />
+  <img
+    alt="RegattaDB Grouped Pod layout"
+    title="RegattaDB Grouped Pod layout"
+    src="/images/regattadb-kubernetes-pods-dark.png"
+    className="hidden dark:block"
+  />
+</Frame>
+
+The `Distributed` layout gives SM, DCM, GDD, and Sequencer their own Pods, plus one Pod per RDB replica:
+
+<Frame>
+  <img
+    alt="Distributed layout: SM runs alone; DCM, GDD, Sequencer, and each RDB replica run in separate Pods, each with SNA."
+    src="/images/regattadb-kubernetes-pods-distributed.svg"
+    className="dark:hidden"
+  />
+  <img
+    alt="Distributed layout: SM runs alone; DCM, GDD, Sequencer, and each RDB replica run in separate Pods, each with SNA."
+    src="/images/regattadb-kubernetes-pods-distributed-dark.svg"
+    className="hidden dark:block"
+  />
+</Frame>
+
+The `AllInOne` layout runs every module, including one RDB replica, in a single Pod:
+
+<Frame>
+  <img
+    alt="AllInOne layout: SM, SNA, DCM, GDD, Sequencer, and one RDB replica share a single Pod."
+    src="/images/regattadb-kubernetes-pods-all-in-one.svg"
+    className="dark:hidden"
+  />
+  <img
+    alt="AllInOne layout: SM, SNA, DCM, GDD, Sequencer, and one RDB replica share a single Pod."
+    src="/images/regattadb-kubernetes-pods-all-in-one-dark.svg"
+    className="hidden dark:block"
+  />
+</Frame>
+
+## Choose a layout
+
+### Grouped
+
+`Grouped` is the default layout and is a suitable starting point for most deployments. It places SM, DCM, GDD, Sequencer, and SNA in a single management Pod, while each RDB replica runs with its own SNA in a separate Pod. This reduces the number of Pod groups without limiting the ability to scale RDB replicas.
+
+Use this layout when you want a straightforward operational model while retaining horizontal RDB scaling. Management modules share the same resources and scheduling constraints.
+
+### Distributed
+
+`Distributed` provides the greatest control over module placement, resources, and scheduling. SM, DCM, GDD, and Sequencer each run in their own Pod, and each RDB replica also runs in a separate Pod. The resources for each Pod group can be tuned independently, and scheduling controls can spread those groups across suitable Kubernetes nodes.
+
+Use this layout when modules have different resource requirements or when the infrastructure is designed around isolated components. It can support high-availability and performance-oriented topologies, but this flexibility comes with more Pods and a more complex deployment to operate and monitor.
+
+### AllInOne
+
+`AllInOne` runs every module, including one RDB replica, in a single Pod. It provides the simplest deployment model and closely resembles a single-server RegattaDB environment, making it well suited to evaluation, development, testing, and prototyping.
+
+Use this layout when rapid setup and a minimal resource footprint are important. It does not support additional RDB replicas, and every module shares the Pod's lifecycle and resources.
 
 ## Set the layout and replica count
 
-This excerpt selects `Distributed` and creates three `rdb` Pods:
+This code snippet selects `Distributed` and creates three `rdb` Pods:
 
 ```yaml
 spec:
@@ -24,7 +91,7 @@ spec:
     replicas: 3
 ```
 
-Add these fields to a complete [RegattaCluster manifest](./overview.mdx#a-minimal-regattacluster-resource) or set them under `spec` in your Helm values. The `rdb` group uses `spec.rdb.replicas`, which defaults to `1`; every other group has one Pod. `AllInOne` requires `spec.rdb.replicas: 1`.
+Add these fields to a complete [RegattaCluster resource](./overview.mdx#a-minimal-regattacluster-resource) or set them under `spec` in your Helm values. The `rdb` group uses `spec.rdb.replicas`, which defaults to `1`; every other group has one Pod. `AllInOne` requires `spec.rdb.replicas: 1`.
 
 <Note>
   Layout and replica count cannot change after you create the resource. Choose both before applying a manifest or installing a Helm release.

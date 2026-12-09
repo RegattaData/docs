@@ -7,13 +7,7 @@ description: "Changes, fixes, and known limitations for each Regatta operator re
 
 ### Added
 
-- Choose `Grouped` (the default), `Distributed`, or `AllInOne` when you create a Kubernetes deployment. See [Pod Layouts](/self-hosted-deployment/kubernetes/configuration/pod-layouts) for placement, replica counts, and allowed resource groups.
-- The `regattacluster` chart includes `all-in-one` and `distributed` [profiles](/self-hosted-deployment/kubernetes/helm/values-and-profiles#deployment-profiles). Raw manifest examples for both layouts are also included in the release package.
-
-### Changed
-
-- CPU and memory defaults now depend on the Pod group and layout. See [Resources & Scheduling](/self-hosted-deployment/kubernetes/configuration/resources-and-scheduling) for defaults, minimums, and scheduling examples.
-- `status.endpoints.pods` reports dedicated endpoints for every Pod. The stable SM and aggregate RDB Service names are unchanged.
+- Flexible Pod layouts - RegattaDB now supports multiple Pod layouts, enabling advanced and flexible Kubernetes deployments. Choose from `Grouped`, `Distributed`, and `AllInOne` layouts to tailor deployment topology, resource allocation, and module placement to your workload and infrastructure requirements. All layouts are supported through Helm and Kubernetes manifests. See [Pod Layouts](/self-hosted-deployment/kubernetes/configuration/pod-layouts) for more information.
 
 ## [26.4.1] - 2026-10-05
 

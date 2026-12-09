@@ -11,7 +11,7 @@ This page walks you through creating your first `RegattaCluster` resource. Make 
 
 ## 1. Create a `RegattaCluster` resource
 
-This example uses `Grouped` with one RDB replica. A single Kubernetes node can host both Pods; check that it has enough allocatable resources for both. To run every module in one Pod instead, see the `AllInOne` [layout](../configuration/pod-layouts.mdx).
+This example uses the `Grouped` layout with one RDB replica. A single Kubernetes node can host both Pods; check that it has enough allocatable resources for both. To run all modules in one Pod instead, see the `AllInOne` [layout](../configuration/pod-layouts.mdx).
 
 ```yaml
 apiVersion: regatta.dev/<crd-api-version>

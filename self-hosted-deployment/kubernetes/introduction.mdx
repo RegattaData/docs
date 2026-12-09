@@ -38,60 +38,7 @@ The **Regatta operator** is a Kubernetes controller that automates deploying and
 
 ## Deployment Architecture
 
-On Kubernetes, a **Pod** runs one or more RegattaDB modules together. Instead of assigning modules to servers as you would in a manual or RDT deployment, you choose one of three [Pod layouts](./configuration/pod-layouts.mdx) before creating the cluster:
-
-| Layout | How modules are placed |
-| --- | --- |
-| `Grouped` (default) | One management Pod runs SM, DCM, GDD, Sequencer, and SNA. Each RDB replica gets its own Pod with SNA. |
-| `Distributed` | SM, DCM, GDD, and Sequencer each get their own Pod, as does each RDB replica. Every Pod except the SM-only Pod also runs SNA. |
-| `AllInOne` | All modules run in one Pod, with one RDB replica. |
-
-The diagram shows the default `Grouped` layout:
-
-<Frame>
-  <img
-    alt="RegattaDB Grouped Pod layout"
-    title="RegattaDB Grouped Pod layout"
-    src="/images/regattadb-kubernetes-pods.png"
-    className="dark:hidden"
-  />
-  <img
-    alt="RegattaDB Grouped Pod layout"
-    title="RegattaDB Grouped Pod layout"
-    src="/images/regattadb-kubernetes-pods-dark.png"
-    className="hidden dark:block"
-  />
-</Frame>
-
-The `Distributed` layout gives SM, DCM, GDD, and Sequencer their own Pods, plus one Pod per RDB replica:
-
-<Frame>
-  <img
-    alt="Distributed layout: SM runs alone; DCM, GDD, Sequencer, and each RDB replica run in separate Pods, each with SNA."
-    src="/images/regattadb-kubernetes-pods-distributed.svg"
-    className="dark:hidden"
-  />
-  <img
-    alt="Distributed layout: SM runs alone; DCM, GDD, Sequencer, and each RDB replica run in separate Pods, each with SNA."
-    src="/images/regattadb-kubernetes-pods-distributed-dark.svg"
-    className="hidden dark:block"
-  />
-</Frame>
-
-The `AllInOne` layout runs every module, including one RDB replica, in a single Pod:
-
-<Frame>
-  <img
-    alt="AllInOne layout: SM, SNA, DCM, GDD, Sequencer, and one RDB replica share a single Pod."
-    src="/images/regattadb-kubernetes-pods-all-in-one.svg"
-    className="dark:hidden"
-  />
-  <img
-    alt="AllInOne layout: SM, SNA, DCM, GDD, Sequencer, and one RDB replica share a single Pod."
-    src="/images/regattadb-kubernetes-pods-all-in-one-dark.svg"
-    className="hidden dark:block"
-  />
-</Frame>
+On Kubernetes, a **Pod** runs one or more RegattaDB modules together. Instead of assigning modules to servers as you would in a manual or RDT deployment, you choose one of three [Pod layouts](./configuration/pod-layouts.mdx) before creating the cluster. 
 
 Each Pod gets a dedicated Kubernetes Service. The operator also provides stable SM and aggregate RDB Services across layouts; see [Networking](./configuration/networking.mdx).
 

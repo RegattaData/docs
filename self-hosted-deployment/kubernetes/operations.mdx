@@ -10,7 +10,7 @@ After you apply a `RegattaCluster` resource, the Regatta Operator continuously w
 1. It creates or updates the `StatefulSets`, Services, `ConfigMaps`, and Secret your `RegattaCluster` resource requires.
 2. It waits until the storage your Pods requested is bound, and every Pod is running and ready.
 3. Once Kubernetes is ready, it configures and starts, or stops, RegattaDB through the System Manager (SM), using the Service addresses Kubernetes created.
-4. It writes what it observed, including readiness, endpoints, and RegattaDB health, back into your `RegattaCluster` resource's `status`. It repeats this cycle at least every five minutes, even without any change. An unexpected RegattaDB topology is reported as an error rather than reconfigured automatically.
+4. It writes what it observed, including readiness, endpoints, and RegattaDB health, back into your `RegattaCluster` resource's `status`. It repeats this cycle at least every five minutes, even without any change.
 
 Kubernetes objects being healthy is necessary but not sufficient: your `RegattaCluster` resource only reports readiness once RegattaDB itself confirms, through the System Manager, that it is active and healthy.
 
@@ -54,7 +54,7 @@ Once your `RegattaCluster` resource exists, only a few fields remain mutable, th
 - `spec.rdb.service.type` and `spec.rdb.service.port` (the aggregate RDB Service's own type and exposed port) only affect that Service object. RDB's actual container port stays fixed, and Kubernetes forwards the externally exposed port to it correctly, so both are always safe to change.
 - `spec.lifecycle.start`: set to `false` to stop RegattaDB while keeping Kubernetes Pods running, and back to `true` to start it again.
 
-Every other field covered in [Configuration](./configuration/overview.mdx), including `spec.layout`, `spec.rdb.replicas`, `spec.rdb.devices`, module `port`/`service_port`/`num_threads`/`ram_MB`, and every storage setting, is immutable once your `RegattaCluster` resource is created. Choose your [Pod layout](./configuration/pod-layouts.mdx) before creating the resource.
+Every other field covered in [Configuration](./configuration/overview.mdx), including `spec.layout`, `spec.rdb.replicas`, `spec.rdb.devices`, module `port`/`service_port`/`num_threads`/`ram_MB`, and every storage setting, is immutable once your `RegattaCluster` resource is created.
 
 If you created the resource with Helm, apply changes with `helm upgrade` instead of editing the resource; see [Change a `RegattaCluster`](/self-hosted-deployment/kubernetes/helm/manage#change-a-regattacluster).
 
