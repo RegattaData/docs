@@ -19,7 +19,7 @@ The **Regatta operator** is a Kubernetes controller that automates deploying and
 | --- | --- |
 | [Pod](https://kubernetes.io/docs/concepts/workloads/pods/) | Where one or more RegattaDB modules run together; see [Deployment Architecture](#deployment-architecture) below |
 | [Kubernetes node](https://kubernetes.io/docs/concepts/architecture/nodes/) | A physical or virtual machine that can run Pods. Kubernetes places Pods on nodes automatically |
-| [`StatefulSet`](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/) | Keeps a fixed, ordered set of Pods running with stable identities and their storage. The operator creates one `StatefulSet` for the SM Pod and one for the RDB Pods |
+| [`StatefulSet`](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/) | Keeps a fixed, ordered set of Pods running with stable identities and their storage. The operator creates one `StatefulSet` per Pod group in the selected layout |
 | [Service](https://kubernetes.io/docs/concepts/services-networking/service/) | A stable network name and address for one or more Pods, even as Pods restart or move between Kubernetes nodes |
 | [`PersistentVolumeClaim` (PVC)](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims) | A request for storage that Kubernetes binds to an actual storage volume or device |
 | [Raw block volume](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#raw-block-volume-support) | A storage device given to a Pod directly, the same way you would give RegattaDB a raw block device in a manual deployment, without a filesystem in between |
@@ -38,35 +38,9 @@ The **Regatta operator** is a Kubernetes controller that automates deploying and
 
 ## Deployment Architecture
 
-In a manual or RDT-driven RegattaDB deployment, you decide which node runs which modules: one SM, one SNA on every node that hosts an operational module, one GDD, one DCM, one Sequencer, and one or more RDB modules. On Kubernetes, a **Pod** is the unit that runs one or more RegattaDB modules together, the same role a node plays in a manual deployment. The operator places modules for you, using the following default layout:
+On Kubernetes, a **Pod** runs one or more RegattaDB modules together. Instead of assigning modules to servers as you would in a manual or RDT deployment, you choose one of three [Pod layouts](./configuration/pod-layouts.mdx) before creating the cluster. 
 
-| Pod | Count | Modules running in this Pod |
-| --- | --- | --- |
-| SM Pod | One per RegattaDB system | SM, SNA, GDD, DCM, Sequencer |
-| RDB Pod | One for every RDB replica you configure | SNA, RDB |
-
-<Frame>
-  <img
-    alt="RegattaDB Kubernetes Pod layout"
-    title="RegattaDB Kubernetes Pod layout"
-    lightAlt="RegattaDB Kubernetes Pod layout light"
-    darkAlt="RegattaDB Kubernetes Pod layout dark"
-    src="/images/regattadb-kubernetes-pods.png"
-    className="dark:hidden"
-  />
-  <img
-    alt="RegattaDB Kubernetes Pod layout"
-    title="RegattaDB Kubernetes Pod layout"
-    lightAlt="RegattaDB Kubernetes Pod layout light"
-    darkAlt="RegattaDB Kubernetes Pod layout dark"
-    src="/images/regattadb-kubernetes-pods-dark.png"
-    className="hidden dark:block"
-  />
-</Frame>
-
-Unlike a manual deployment, you do not choose per-Pod module placement here. The operator uses this default layout; the only placement decision you make is how many RDB replicas to configure.
-
-Each Pod also gets one or more stable Kubernetes Services, giving it a fixed network address, similar to assigning a fixed internal IP address to each node in a manual deployment. The SM Pod has one Service, and every RDB Pod has its own dedicated Service, so its address does not change even if Kubernetes moves the Pod to a different Kubernetes node.
+Each Pod gets a dedicated Kubernetes Service. The operator also provides stable SM and aggregate RDB Services across layouts; see [Networking](./configuration/networking.mdx).
 
 A **Kubernetes node** is a physical or virtual machine in your Kubernetes cluster. It is a different concept from the node used in manual RegattaDB deployment guides: a single Kubernetes node can run many Pods at once, including Pods belonging to other applications, and Kubernetes decides which node each Pod runs on and can move a Pod to a different node later. You do not assign RegattaDB modules to specific Kubernetes nodes yourself, though you can influence which Kubernetes nodes the operator's Pods are eligible to run on using standard scheduling controls; see [Schedule Pods](/self-hosted-deployment/kubernetes/configuration/resources-and-scheduling#schedule-pods).
 

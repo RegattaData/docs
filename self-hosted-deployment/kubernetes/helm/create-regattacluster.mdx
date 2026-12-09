@@ -18,10 +18,10 @@ spec:
     tag: "<version>"
 ```
 
-This is the smallest usable values file: every other field comes from the chart baseline and the CRD defaults. Add what you need:
+This values file uses the `Grouped` layout with one RDB replica. Other values come from the chart baseline and the CRD defaults. Add what you need:
 
 - Any `RegattaCluster` field, under `spec`. See [Configuration](/self-hosted-deployment/kubernetes/configuration/overview) for every field.
-- `profile: <profile-name>`, to start from a [deployment profile](/self-hosted-deployment/kubernetes/helm/values-and-profiles#deployment-profiles).
+- `spec.layout` to choose another [Pod layout](../configuration/pod-layouts.mdx), or `profile: all-in-one` or `profile: distributed` at the top level. See [Deployment profiles](./values-and-profiles.mdx#deployment-profiles).
 - A digest and an image-pull Secret, for a pinned image or a private registry:
 
   ```yaml
@@ -42,7 +42,7 @@ helm template my-regattadb ./charts/regattacluster \
   --namespace <namespace> -f regattadb-values.yaml
 ```
 
-This prints the `RegattaCluster` manifest with your values, the profile, and the chart baseline merged. It creates nothing. Check the manifest before you continue. CRD defaults are not shown, because Kubernetes applies them when the resource is created. A value of the wrong type, or an unknown profile name, fails here with an error that names it.
+This prints the `RegattaCluster` manifest with your values, the profile, and the chart baseline merged. It creates nothing. Check `spec.layout`, the resource keys it permits, and the replica count before you continue. CRD defaults are not shown: if `spec.rdb.replicas` is absent, Kubernetes supplies `1`. A value of the wrong type or an unknown profile name fails here with an error that names it.
 
 ## 3. Install the chart
 
@@ -70,7 +70,7 @@ kubectl -n <namespace> wait --for=condition=Ready \
 | --- | --- |
 | `get rgc` | The `RegattaCluster` resources in the namespace; `my-regattadb` should be listed |
 | `get rgc my-regattadb -o yaml` | The full resource: your `spec` with defaults applied, and the `status` the operator reports |
-| `get statefulsets,...,pvc` | Every resource the operator generated for `my-regattadb`. Expect the SM Pod and one RDB Pod per replica to become `Running`, and every PVC to become `Bound` |
+| `get statefulsets,...,pvc` | Expect one StatefulSet per group in the selected layout and every PVC to become `Bound`. For the example values above, look for `my-regattadb-sm-0` and `my-regattadb-rdb-0` |
 | `wait --for=condition=Ready` | Waits until the `Ready` condition is `True`, then prints `condition met`. If it times out, see [Troubleshooting](/self-hosted-deployment/kubernetes/troubleshooting) |
 
 <Note>
