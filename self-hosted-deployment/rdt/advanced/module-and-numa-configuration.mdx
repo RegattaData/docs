@@ -1,16 +1,15 @@
 ---
 title: "Module & NUMA Configuration"
-description: "Manually pin modules to CPU cores using your node's real NUMA topology."
+description: "Configure CPU and memory placement for RDT-managed modules."
 ---
 
-See [Configuration Overview](../configuration/overview.mdx#core-binding) for the
-`core_binded_node`/`core_binded_cores` fields themselves. This page covers how to fill
-them in deliberately, using your node's real NUMA topology.
+Starting in RDT 26.4.0, use `numa_config` for CPU and memory placement on RDB,
+Sequencer, GDD, and DCM modules.
 
 ## Inspecting your node's CPU and NUMA layout
 
-Before setting `core_binded_node`/`core_binded_cores` by hand, find your node's real
-CPU and NUMA layout. Two common tools:
+Before setting `numa_config`, find the CPU and NUMA layout of the host running
+the module. Two common tools:
 
 `lscpu` prints the NUMA node count and, for each node, the CPU ids that belong to it:
 
@@ -39,60 +38,58 @@ node 1 cpus: 8 9 10 11 12 13 14 15
 node 1 size: 131072 MB
 ```
 
-Use this data the same way you'd use probed `numa_specs` below: pick a NUMA node, use
-its CPU list (or a subset) as `core_binded_cores`, and set `core_binded_node` to match.
-
 ## Reading probed NUMA data
 
 If you created your config with `--probe-nodes` (see
 [What Changes on Your Nodes](./node-system-changes.mdx#hardware-discovery---probe-nodes)),
-each node's `config.numa_specs` is filled in with something like:
+RDT records the topology in each node's `config.numa_specs`:
 
 ```json
-"modules": [
-  {
-    "type": "rdb",
-    "id": 11,
-    ...,
-    "config": {
-      "numa_specs": {
-        "node0": { "cpu": "0,1,2,3,4,5,6,7", "mem_mb": 131072 },
-        "node1": { "cpu": "8,9,10,11,12,13,14,15", "mem_mb": 131072 }
-      }
+{
+  "config": {
+    "numa_specs": {
+      "node0": { "cpu": "0,1,2,3,4,5,6,7", "mem_mb": 131072 },
+      "node1": { "cpu": "8,9,10,11,12,13,14,15", "mem_mb": 131072 }
     }
   }
-]
+}
 ```
 
-Each key is a NUMA node, with the CPU ids that belong to it and its local memory. This
-is recorded for reference; RDT doesn't automatically bind modules to NUMA nodes for
-you, you decide the binding based on this data.
+Probing records the topology; it does not set module placement.
 
 ## Setting core binding manually
 
-To pin a module to a set of cores, set both fields in its `config`:
+Set `numa_config` directly on the module, not inside `config`. To pin a module
+to specific CPUs, supply a list of distinct integer CPU IDs:
 
 ```json
-"modules": [
-  {
-    "type": "rdb",
-    "id": 11,
-    ...,
-    "config": {
-      "core_binded_node": "0",
-      "core_binded_cores": "0-5"
-    }
+{
+  "numa_config": {
+    "cpu": [0, 2, 4],
+    "ram_binding": true
   }
-]
+}
 ```
 
-- `core_binded_node` identifies which NUMA node this binding corresponds to (for your
-  own reference; it's not cross-checked against `numa_specs`).
-- `core_binded_cores` accepts individual CPU ids, ranges, or a mix, comma-separated
-  (e.g. `0-5`, `0,1,2`, or `0-3,8,10-11`). Unlike the flat comma-separated list in
-  `numa_specs.cpu`, ranges are written with a hyphen here.
-- If `num_threads` is left unset, it's derived automatically from the core count. If
-  you set it explicitly, it must not exceed the number of cores in `core_binded_cores`.
+To allow all CPUs on a NUMA node instead, specify its numeric ID:
 
-A typical pattern: pick a NUMA node from `numa_specs`, use a subset (or all) of its CPU
-list as `core_binded_cores`, and set `core_binded_node` to that NUMA node's id.
+```json
+{
+  "numa_config": {
+    "numa_node": 0,
+    "ram_binding": true
+  }
+}
+```
+
+- Set either `cpu` or `numa_node`, not both. CPU ranges are not accepted.
+- `ram_binding: true` binds memory to the selected NUMA node. With `cpu`, all
+  listed CPUs must belong to one NUMA node. Omit `ram_binding` or set it to
+  `false` to leave memory placement to the OS.
+- With an explicit `cpu` list, RDT defaults `num_threads` to the list length.
+  An explicit thread count must not exceed that length.
+
+When migrating a managed module, remove `core_binded_cores` and
+`core_binded_node` from its `config`. Expand a range such as `0-5` to an explicit
+`cpu` list to preserve the same placement. Use `numa_node` only if you intend to
+allow every CPU on that NUMA node.

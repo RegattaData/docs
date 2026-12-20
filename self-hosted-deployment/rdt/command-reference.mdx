@@ -91,8 +91,9 @@ Registers the nodes, devices, and modules with the System Manager.
 
 ## `start-cluster` (alias: `sc`) / stop-cluster (alias: `stop`)
 
-Starts or stops every configured module via the System Manager (`MANAGE SYSTEM START`/
-`MANAGE SYSTEM SHUTDOWN`).
+Starts or stops the database modules via the System Manager. `stop-cluster`
+waits for shutdown to finish. A timeout means shutdown was not confirmed, not
+that it failed. See [Starting and stopping](./system-setup/lifecycle.mdx#starting-and-stopping).
 
 | Option | Description |
 |---|---|

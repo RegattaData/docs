@@ -3,6 +3,25 @@ title: "Release Notes"
 description: "Changes, fixes, and known limitations for each RDT release."
 ---
 
+## [26.4.0] - 2026-12-17
+
+### Changed
+
+- **Breaking:** Use `numa_config` for CPU and memory placement on managed
+  modules instead of the old module configs. See [Module & NUMA Configuration](./advanced/module-and-numa-configuration.mdx)
+  for migration examples.
+- `stop-cluster` waits for shutdown to finish instead of polling for `DOWN`.
+  A timeout means shutdown was not confirmed.
+
+### Fixed
+
+- Setup stops if the System Manager rejects a module registration.
+
+### Upgrade compatibility
+
+- Requires `pyregatta` 26.6.0 or later and a Regatta server that supports the
+  updated System Manager SQL.
+
 ## [26.2.3] - 2026-11-04
 
 ### Added
