@@ -77,10 +77,11 @@ defaults for `id`, `port`, and `service_port`.
 | `port` | `int` | Module listening port. All explicit internal network endpoints must use this port. Defaults to the type's standard port |
 | `service_port` | `int` | Service port. Defaults to the type's standard service port |
 | `network` | list of NetworkEndpoint (optional) | Ordered advertised endpoints for any module type. Explicit lists replace the advertised default. Omitted or `null` retains defaults: external `node.ip:port` registration for SM and internal `node.ip:port` for SNA and operational modules. |
-| `num_threads` | `int` (optional) | Concurrency level for the module.<br />Leave unset to let the SM automatically set the value |
+| `num_threads` | `int` (optional) | Concurrency level for the module. If unset, RDT uses the length of an explicit `numa_config.cpu` list; otherwise SM sets the value |
 | `ram_MB` | `int` (optional) | RAM budget for the module, in megabytes. <br />Leave unset to let the SM automatically set the value |
 | `devices` | list of strings | Names of devices (from the node) used by this module |
-| `config` | `object` | Arbitrary module config, e.g. core binding (see below) |
+| `numa_config` | `object` (optional) | CPU and memory placement for RDB, Sequencer, GDD, and DCM (see below) |
+| `config` | `object` | Arbitrary module config |
 
 ### Module type defaults
 
@@ -189,18 +190,9 @@ For the SM command contracts, see
 
 ### Core binding
 
-A module can be pinned to specific CPU cores via its `config`:
-
-```json
-"config": {
-  "core_binded_node": "0",
-  "core_binded_cores": "0-5"
-}
-```
-
-- `core_binded_node` is required whenever `core_binded_cores` is set.
-- If `num_threads` is left unset, it's derived automatically from the core range.
-- If `num_threads` is set, it must not exceed the number of cores in the range.
+Use `numa_config` to place a managed module on specific CPUs or a NUMA node.
+See [Module & NUMA Configuration](../advanced/module-and-numa-configuration.mdx)
+for examples and migration from the old module configs.
 
 ## Example
 
