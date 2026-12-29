@@ -40,7 +40,9 @@ helm upgrade my-regattadb ./charts/regattacluster \
   --namespace <namespace> -f regattadb-values.yaml
 ```
 
-Helm updates the `RegattaCluster` resource and prints `STATUS: deployed`; the operator then applies the change. Only the fields listed in [Making supported changes](/self-hosted-deployment/kubernetes/operations#making-supported-changes) can change. Preview the result with `helm template` and confirm that it preserves immutable fields such as the layout and RDB replica count. A change to `profile` or the chart baseline can affect those fields even when you haven't changed them under `spec`. `helm rollback` re-applies an earlier revision of the manifest under the same rules; it does not restore data.
+Helm updates the `RegattaCluster` resource and prints `STATUS: deployed`; the operator then applies the change. Only the fields listed in [Making supported changes](/self-hosted-deployment/kubernetes/operations#making-supported-changes) can change. Preview the result with `helm template` and confirm that it preserves immutable fields such as layout and does not change RDB replica counts unintentionally. A change to `profile` or the chart baseline can affect those fields even when you haven't changed them under `spec`.
+
+To grow the cluster, follow [Add RDB replicas](/self-hosted-deployment/kubernetes/operations#add-rdb-replicas). `helm rollback` re-applies an earlier manifest under the same rules. It cannot reduce the configured replica count or restore data. To revert other values after adding replicas, keep the higher `spec.rdb.replicas` count and apply the revised values with `helm upgrade`.
 
 To see what a release currently holds:
 

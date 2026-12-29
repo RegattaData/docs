@@ -7,7 +7,8 @@ description: "Configure RDB block storage, repo and log storage, and raw block d
 
 | Field | Required/default | Immutable | Description |
 | --- | --- | --- | --- |
-| `spec.rdb.replicas` | `1`; minimum `1` | Yes | The number of Pods that host RDB. Must be `1` for the `AllInOne` [layout](./pod-layouts.mdx) |
+| `spec.rdb.replicas` | `1`; minimum `1` | Can only increase | The number of RDB replicas to configure in RegattaDB. Must be `1` for the `AllInOne` [layout](./pod-layouts.mdx) |
+| `spec.rdb.podReplicas` | `spec.rdb.replicas` | No | The total number of RDB Pods, including standby Pods. Cannot be lower than `spec.rdb.replicas`. Must be `1` for `AllInOne`. See [Add RDB replicas](../operations.mdx#add-rdb-replicas) |
 | `spec.rdb.devices` | `1`; minimum `1` | Yes | The number of raw block devices given to every RDB Pod |
 | `spec.rdb.service.type` | `ClusterIP` | No | How the aggregate RDB Kubernetes Service (the Service that selects every RDB Pod together) is exposed. `ClusterIP` keeps it reachable only from inside your Kubernetes cluster. `LoadBalancer` additionally requests an externally reachable address; this is optional, and the resulting address is shared/load-balanced across every RDB Pod, not reserved for one client - see [Networking](./networking.mdx) |
 | `spec.rdb.service.port` | `spec.rdb.port` | No | The port RegattaDB clients connect to on the aggregate RDB Kubernetes Service, for database queries. It defaults to `spec.rdb.port`, but unlike `spec.rdb.port` (immutable), you can change it later: it only changes the Service's exposed port, not the port RDB listens on inside the container |
@@ -23,7 +24,7 @@ description: "Configure RDB block storage, repo and log storage, and raw block d
 </Warning>
 
 - `accessModes` is a list mainly so you can request `ReadWriteOncePod` instead of the default `ReadWriteOnce`. `ReadWriteOncePod` restricts the volume to exactly one Pod cluster-wide, stricter than `ReadWriteOnce` (which technically still permits multiple Pods on the same Kubernetes node); some customers prefer it for raw block storage. `ReadOnlyMany` and `ReadWriteMany` are part of the underlying Kubernetes API but are not meaningful choices here - RDB's raw block storage is always single-writer, one device per Pod.
-- Every RDB Pod can be given more than one raw block device: set `spec.rdb.devices` to the total device count per Pod. All devices on an RDB Pod share the same `spec.rdb.blockStorage` settings; there is no per-device size or `StorageClass`. Device indexes start at `0`: the first device is `/dev/rdb0`, the second is `/dev/rdb1`, and so on. A `RegattaCluster` with `spec.rdb.replicas: 3` and `spec.rdb.devices: 2` creates 6 raw block PVCs in total (2 per RDB Pod):
+- Every RDB Pod can be given more than one raw block device: set `spec.rdb.devices` to the total device count per Pod. All devices on an RDB Pod share the same `spec.rdb.blockStorage` settings; there is no per-device size or `StorageClass`. Device indexes start at `0`: the first device is `/dev/rdb0`, the second is `/dev/rdb1`, and so on. Three RDB Pods and `spec.rdb.devices: 2` create 6 raw block PVCs in total (2 per RDB Pod, including standby Pods):
 
 ```yaml
 rdb:
@@ -43,7 +44,7 @@ In short: use `Dynamic` if your cluster has a `StorageClass` that provisions raw
 - `Dynamic` (the default): a `StorageClass`, named in `spec.rdb.blockStorage.storageClassName`, provisions a new `PersistentVolume` for every raw block PVC on demand. Use this when your Kubernetes cluster has a `StorageClass` that supports `volumeMode: Block`. Do not set `spec.rdb.blockStorage.selector` with `Dynamic` provisioning: Kubernetes never dynamically provisions a `PersistentVolumeClaim` that has a selector, so the PVC would stay `Pending` indefinitely; the operator rejects this combination up front instead.
 - `Static`: you pre-create the `PersistentVolumes` yourself, and `spec.rdb.blockStorage.selector` (`matchLabels` or `matchExpressions`) tells the operator which ones to bind. Use this when your raw block storage is provisioned outside Kubernetes, for example pre-attached local disks, or your environment does not allow dynamic provisioning for raw block storage.
 
-With `Static` provisioning, you need at least `spec.rdb.replicas * spec.rdb.devices` `PersistentVolumes` that match the selector, `StorageClass`, requested access modes, `volumeMode: Block`, and requested capacity, and that are available or already bound to your claims.
+With `Static` provisioning, multiply the total RDB Pod count (`spec.rdb.podReplicas`, or `spec.rdb.replicas` if omitted) by `spec.rdb.devices` to find the minimum number of `PersistentVolumes` you need. The volumes must match the selector, `StorageClass`, requested access modes, `volumeMode: Block`, and requested capacity, and must be available or already bound to your claims.
 
 The cluster-scoped read-only permission you installed in [Installation](../installation.mdx) lets the operator check these conditions before applying resources, so problems surface early. If that permission is ever missing or denied, the operator skips this check and relies on normal PVC binding as the readiness signal instead.
 

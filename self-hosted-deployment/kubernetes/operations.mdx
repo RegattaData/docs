@@ -23,7 +23,7 @@ Useful fields:
 - `status.observedGeneration`: the most recent `spec` generation the operator has reconciled. If this lags behind `metadata.generation`, the operator has not caught up yet.
 - `status.endpoints.sm`: the stable SM Service's name, DNS name, ClusterIP, and ports.
 - `status.endpoints.pods[]`: the discovered endpoints for every Pod, including its group, ordinal, hosted modules, and dedicated Service address and ports. `status.endpoints.rdbs[]` is the subset for Pods that host RDB. Use these entries when you need to connect to a specific Pod; use the [aggregate RDB Service](./configuration/networking.mdx) when any RDB replica can handle the connection.
-- `status.rdb`: `desiredReplicas`, `readyPods`, `configuredReplicas`, and `activeReplicas` - how many RDB Pods exist, are ready, are configured in RegattaDB, and are active.
+- `status.rdb`: `desiredReplicas` is the total number of requested RDB Pods, including standby Pods. `readyPods` includes ready standby Pods, and `standbyReadyPods` counts them separately. `configuredReplicas` and `activeReplicas` report what RegattaDB has registered and started.
 - `status.modules`: per-module role summaries (`total`/`active`/`down`), as RegattaDB itself reports them.
 - `status.devices`: raw block device health, with a `status`, a `healthy` flag, a `failed` list of device names that are not healthy, and an `items[]` list. Each item includes the device's `name`, `path`, `node`, and `module`.
 - `status.regatta`: the raw System Manager observation, including `systemState`, `healthy`, `desiredState`, and recent `actions`.
@@ -52,11 +52,35 @@ Once your `RegattaCluster` resource exists, only a few fields remain mutable, th
 - `spec.image` (`tag`, `digest`, `pullPolicy`, `pullSecrets`), which triggers a `StatefulSet` rolling update - see [Configure the image](/self-hosted-deployment/kubernetes/configuration/overview#configure-the-image) for details.
 - `config` on any module. Note that changing it restarts the Pods that host the affected module.
 - `spec.rdb.service.type` and `spec.rdb.service.port` (the aggregate RDB Service's own type and exposed port) only affect that Service object. RDB's actual container port stays fixed, and Kubernetes forwards the externally exposed port to it correctly, so both are always safe to change.
+- `spec.rdb.podReplicas` and `spec.rdb.replicas`: prepare standby Pods and add RDB replicas in `Grouped` and `Distributed` layouts. The configured replica count can only increase. See [Add RDB replicas](#add-rdb-replicas).
 - `spec.lifecycle.start`: set to `false` to stop RegattaDB while keeping Kubernetes Pods running, and back to `true` to start it again.
 
-Every other field covered in [Configuration](./configuration/overview.mdx), including `spec.layout`, `spec.rdb.replicas`, `spec.rdb.devices`, module `port`/`service_port`/`num_threads`/`ram_MB`, and every storage setting, is immutable once your `RegattaCluster` resource is created.
+Every other field covered in [Configuration](./configuration/overview.mdx), including `spec.layout`, `spec.rdb.devices`, module `port`/`service_port`/`num_threads`/`ram_MB`, and every storage setting, is immutable once your `RegattaCluster` resource is created.
 
 If you created the resource with Helm, apply changes with `helm upgrade` instead of editing the resource; see [Change a `RegattaCluster`](/self-hosted-deployment/kubernetes/helm/manage#change-a-regattacluster).
+
+## Add RDB replicas
+
+Scale out by adding RDB Pods to an existing `Grouped` or `Distributed` cluster. This adds RegattaDB nodes, not Kubernetes worker nodes. `AllInOne` is limited to one replica. You cannot decrease `spec.rdb.replicas`, and `spec.rdb.podReplicas` cannot be lower than `spec.rdb.replicas`.
+
+<Warning>
+   Registering new RDB replicas shuts down the entire running RegattaDB cluster and aborts in-flight transactions. Schedule the registration step for a maintenance window. Preparing standby Pods does not require this shutdown.
+</Warning>
+
+For example, to grow `my-regattadb` from two to three RDB replicas:
+
+1. Set `spec.rdb.podReplicas` to `3` and leave `spec.rdb.replicas` at `2`. Apply the updated manifest with `kubectl apply -f regattadb.yaml`. For a Helm release, make the same change under `spec.rdb` in your values file and run the [cluster Helm upgrade](/self-hosted-deployment/kubernetes/helm/manage#change-a-regattacluster).
+2. Check that `status.rdb.standbyReadyPods` reaches `1` before proceeding. The new Pod and its storage are ready, but it is not yet registered in RegattaDB.
+3. During the maintenance window, set `spec.rdb.replicas` to `3`, keep `spec.rdb.podReplicas` at `3`, and apply the change the same way. The operator stops RegattaDB, registers the new node, devices, and RDB module with the System Manager, and starts RegattaDB again if `spec.lifecycle.start` is `true`.
+4. Confirm that `status.observedGeneration` matches `metadata.generation`, `status.rdb.configuredReplicas` and `status.rdb.activeReplicas` both reach `3`, and the `Ready` condition is `True`. If progress stalls, inspect `status.conditions` and `status.regatta.actions` and follow [Troubleshooting](./troubleshooting.mdx).
+
+Use this command to inspect the current spec and status at either stage:
+
+```sh
+kubectl -n <namespace> get rgc my-regattadb -o yaml
+```
+
+If `spec.rdb.podReplicas` is omitted, it follows `spec.rdb.replicas`. Increasing `spec.rdb.replicas` alone then provisions and registers the extra replicas in one change: the operator waits for the new Pods to be ready before it stops RegattaDB. Do not scale the generated StatefulSet directly.
 
 ## Deleting a `RegattaCluster`
 
