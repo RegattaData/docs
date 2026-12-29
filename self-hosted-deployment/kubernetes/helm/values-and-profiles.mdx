@@ -60,4 +60,4 @@ Before you install with a profile:
 
 - **Provide the infrastructure it expects.** A profile only sets `spec` values; it creates nothing in your cluster. The `StorageClasses` it names and the node pools it selects must already exist, with enough capacity and quota for every Pod and volume. Any manifests a profile needs for this are under `config/` in the release package.
 - **Adjust it to your workload.** A profile is a baseline recommendation, not sizing for your workload. Review its values, and override any of them under `spec` in your values file.
-- **Decide before you create the resource.** Layout, replica count, and storage settings cannot change afterward; see [Making supported changes](/self-hosted-deployment/kubernetes/operations#making-supported-changes).
+- **Choose layout and storage before you create the resource.** Neither can change afterward. You can [add RDB replicas](/self-hosted-deployment/kubernetes/operations#add-rdb-replicas) in `Grouped` and `Distributed` layouts, but you cannot reduce the configured replica count.

@@ -91,10 +91,10 @@ spec:
     replicas: 3
 ```
 
-Add these fields to a complete [RegattaCluster resource](./overview.mdx#a-minimal-regattacluster-resource) or set them under `spec` in your Helm values. The `rdb` group uses `spec.rdb.replicas`, which defaults to `1`; every other group has one Pod. `AllInOne` requires `spec.rdb.replicas: 1`.
+Add these fields to a complete [RegattaCluster resource](./overview.mdx#a-minimal-regattacluster-resource) or set them under `spec` in your Helm values. `spec.rdb.replicas` sets the configured RDB count and defaults to `1`. `spec.rdb.podReplicas` sets the total number of RDB Pods, including standby Pods, and defaults to the configured count. Every other group has one Pod. `AllInOne` requires `spec.rdb.replicas: 1` and, if set, `spec.rdb.podReplicas: 1`.
 
 <Note>
-  Layout and replica count cannot change after you create the resource. Choose both before applying a manifest or installing a Helm release.
+  Layout cannot change after you create the resource. With `Grouped` and `Distributed`, you can [add RDB replicas](../operations.mdx#add-rdb-replicas), but you cannot reduce the configured count.
 </Note>
 
 ## Size and place each Pod group
