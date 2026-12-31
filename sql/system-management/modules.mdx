@@ -227,6 +227,10 @@ Note: The RAM size can only be increased. Specifying a value lower than the curr
 
 `{ NUMA_NODE { number | off } | CPU { (number [, ...]) | off } }`
 
+Optional parameter. Specify either a NUMA node or a list of CPUs that the module’s process will be bound to. If not specified, Regatta will bind the module’s process to one of the NUMA nodes of its choice.
+
+If the module is currently bound to a NUMA node or specific CPUs, the binding can be removed with the off option.
+
 `NUM_THREADS`
 
 Optional parameter. The number of threads that the module will spawn for parallel processing. If this parameter is specified without a number, the number of threads will be based on the number of CPU cores bound to the module in order to maximize parallel processing.
