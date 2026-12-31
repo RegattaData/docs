@@ -196,6 +196,8 @@ The `NETWORK` clause includes one or more network addresses. It can come with ei
 - `REMOVE` – Remove each given network address from the list of existing addresses. Each removed network address must be an exact match to an existing one.
 - `SET` – Remove all the existing network addresses and replace them with the given network addresses.
 
+With the `ADD` and `SET` options, the system tries to connect to the node and have it joined the cluster using the new address(es). If that fails, the change is not applied and an error is returned. Use the `FORCE` option to apply the change unconditionally.
+
 `EXTERNAL_SERVICE_NET`
 
 Optional parameter. Contains an external network address for Regatta service connection, including an IP address and a port number.
