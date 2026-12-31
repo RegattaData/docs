@@ -67,6 +67,10 @@ The shutdown process is performed asynchronously. The command returns when the s
 
 **Parameters**
 
+`SYNC`
+
+Optional parameter. By default, the command returns when the state changes to `SHUTTING DOWN`. If the option `SYNC` is specified – the command will synchronously wait for the shutdown to complete and will return only when the system state has changed to `DOWN`.
+
 `WAIT seconds`
 
 Optional parameter. The system will wait up to the specified number of seconds for ongoing transactions to finish before shutting down. If any transaction remains active after that time elapsed, it will be aborted. By default, ongoing transactions are immediately aborted.
