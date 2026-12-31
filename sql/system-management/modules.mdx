@@ -196,7 +196,7 @@ MANAGE MODULE MODIFY module_name
 	[ NETWORK { ADD | REMOVE | SET } ( net_address [, ...] ) ] 
 	[ RAM_SIZE size_in_mb ] 
 	[ { NUMA_NODE { number | off } | CPU { (number [, ...]) | off } } ]
-	
+	[ RAM_BINDING { on | off } ]
 	[ NUM_THREADS [ number ] ] 
      [ { ENABLE | DISABLE } SERVICE_PORT ]
 	[ SERVICE_PORT port_number ] 
@@ -231,6 +231,12 @@ Note: The RAM size can only be increased. Specifying a value lower than the curr
 Optional parameter. Specify either a NUMA node or a list of CPUs that the module’s process will be bound to. If not specified, Regatta will bind the module’s process to one of the NUMA nodes of its choice.
 
 If the module is currently bound to a NUMA node or specific CPUs, the binding can be removed with the off option.
+
+`RAM_BINDING { on | off }`
+
+Optional parameter. If on, bind the memory allocated for the module to the NUMA node to which the module process is bound via the `NUMA_NODE` or `CPU` parameter. The default is off. Specifying `RAM_BINDING` on without binding the module to a specific NUMA node would result in an error.
+
+Note: This would force all the memory allocation for the module to reside in the bound NUMA node, and could cause allocation failure or disk swapping while there is memory available in other NUMA nodes. By default, memory allocation is done from the NUMA node to which the CPUs are bound when possible but could also be done from other NUMA nodes if needed. Binding the RAM to a NUMA node guarantees optimal RAM access performance but risks failures if the specified `RAM_SIZE` cannot be satisfied from the bound NUMA node.
 
 `NUM_THREADS`
 
