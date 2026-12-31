@@ -195,6 +195,7 @@ This command modifies the attributes of a module.
 MANAGE MODULE MODIFY module_name
 	[ NETWORK { ADD | REMOVE | SET } ( net_address [, ...] ) ] 
 	[ RAM_SIZE size_in_mb ] 
+	[ { NUMA_NODE { number | off } | CPU { (number [, ...]) | off } } ]
 	[ NUM_THREADS [ number ] ] 
      [ { ENABLE | DISABLE } SERVICE_PORT ]
 	[ SERVICE_PORT port_number ] 
