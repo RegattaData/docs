@@ -139,6 +139,9 @@ The output of the command is tabular, containing a single row. The following tab
 | NUM\_RDB\_MODULES | Number |  | The number of RDB modules. |
 | NUM_UNAVAILABLE_NODES | Number |  |  |
 | NUM\_INACTIVE\_MODULES | Number |  | The number of modules that are not in `ACTIVE` state |
-| RDB_FAILURE_THRESHOLD |  |  |  |
+| RDB_FAILURE_THRESHOLD | String |  | A list of (#failures, time_window) pairs <sup>(\*)</sup> |
+| DCM_FAILURE_THRESHOLD | String |  | A list of (#failures, time_window) pairs <sup>(\*)</sup> |
+| GDD_FAILURE_THRESHOLD | String |  | A list of (#failures, time_window) pairs <sup>(\*)</sup> |
+| SEQUENCER_FAILURE_THRESHOLD | String |  | A list of (#failures, time_window) pairs <sup>(\*)</sup> |
 
- See description of the failure thresholds in the [SYSTEM MODIFY](#system-modify) command.
+`(*)` See description of the failure thresholds in the [SYSTEM MODIFY](#system-modify) command.
