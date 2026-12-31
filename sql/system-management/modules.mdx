@@ -219,15 +219,17 @@ The `NETWORK` clause includes one or more network addresses. It can come with ei
 - `REMOVE` – Remove each given network address from the list of existing addresses. Each removed network address must be an exact match to an existing one.
 - `SET` – Remove all the existing network addresses and replace them with the given network addresses.
 
-`NUM_THREADS`
-
-Optional parameter. The number of threads that the module will spawn for parallel processing. If this parameter is specified without a number, the number of threads will be based on the number of CPU cores bound to the module in order to maximize parallel processing.
-
 `RAM_SIZE`
 
 Optional parameter. The amount of RAM (in MB) that the module may use.
 
-<Icon icon="circle-exclamation" /> The RAM size can only be increased. Specifying a value lower than the currently used size will result in an error.
+Note: The RAM size can only be increased. Specifying a value lower than the currently used size will result in an error.
+
+`{ NUMA_NODE { number | off } | CPU { (number [, ...]) | off } }`
+
+`NUM_THREADS`
+
+Optional parameter. The number of threads that the module will spawn for parallel processing. If this parameter is specified without a number, the number of threads will be based on the number of CPU cores bound to the module in order to maximize parallel processing.
 
 `{ ENABLE | DISABLE } SERVICE_PORT`
 
