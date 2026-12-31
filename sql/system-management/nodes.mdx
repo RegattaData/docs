@@ -159,13 +159,15 @@ The following table lists the rows included in the output:
 | --- | --- |
 | NAME | The name of the node |
 | ID | The identifier of the node. Assigned by RegattaDB. |
-| CPU | A list of NUMA node numbers and the CPU numbers associated with them |
+| CPU | A list of NUMA node numbers and the CPU numbers associated with them <sup>(1)</sup> |
 | RAM\_SIZE | The RAM size (in MB) that may be used by RegattaDB |
 | SERVICE\_PORT | The port number for RegattaDB support connection |
-| EXTERNAL_SERVICE_NET | External network address for RegattaDB service connection, in the form of `<ip_addr>:<port>`<sup>(\*)</sup> |
+| EXTERNAL_SERVICE_NET | External network address for RegattaDB service connection, in the form of `<ip_addr>:<port>`<sup>(2)</sup> |
 | DESCRIPTION | Informative description of the node |
 
-`(*)` The SERVICE_PORT attribute applies to the internal network.
+(1) 
+
+`(2)` The SERVICE_PORT attribute applies to the internal network.
 
 #### NODE MODIFY
 
