@@ -148,10 +148,10 @@ For the second variant, the output of the command is tabular, with each row repr
 | --- | --- | --- |
 | NAME | String | The name of the attribute |
 | CURRENT\_VALUE | String | The current value of the attribute |
-| SET\_VALUE | String | The set value of the attribute – if different from the current value  <Icon icon="circle-exclamation" /> |
+| SET_VALUE | String | The set value of the attribute – if different from the current value <sup>(\*)</sup> |
 | REASON | String | If the current value differs from the set value, this column contains a reason for the difference. (For example, “Restart required”). |
 
-<Icon icon="circle-exclamation" />  The SET\_VALUE column is displayed only if it’s different than the current value. If it’s equal to the current value, the output cell is empty.
+`(*)`  The `SET_VALUE` column is displayed only if it’s different than the current value. If it’s equal to the current value, the output cell is empty.
 
 The following table lists the rows included in the output:
 
@@ -161,10 +161,10 @@ The following table lists the rows included in the output:
 | ID | The identifier of the node. Assigned by RegattaDB. |
 | RAM\_SIZE | The RAM size (in MB) that may be used by RegattaDB |
 | SERVICE\_PORT | The port number for RegattaDB support connection |
-| EXTERNAL\_SERVICE\_NET | External network address for RegattaDB service connection, in the form of `<ip_addr>:<port>`<Icon icon="circle-exclamation" /> |
+| EXTERNAL_SERVICE_NET | External network address for RegattaDB service connection, in the form of `<ip_addr>:<port>`<sup>(\*)</sup> |
 | DESCRIPTION | Informative description of the node |
 
-<Icon icon="circle-exclamation" />  The SERVICE\_PORT attribute applies to the internal network.
+`(*)` The SERVICE_PORT attribute applies to the internal network.
 
 #### NODE MODIFY
 
