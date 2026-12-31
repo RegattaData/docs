@@ -345,30 +345,30 @@ For the second variant, the output of the command is tabular, with each row repr
 | SET\_VALUE | String | The set value of the attribute – if different from the current value <Icon icon="circle-exclamation" /> |
 | REASON | String | If the current value differs from the set value, this column contains a reason for the difference. (For example, “Restart required”) |
 
-<Icon icon="circle-exclamation" /> The SET\_VALUE column is displayed only if it’s different than the current value. If it’s equal to the current value, the output cell is empty.
+Note: The `SET_VALUE` column is displayed only if it’s different than the current value. If it’s equal to the current value, the output cell is empty.
 
 The following table lists the rows included in the output:
 
-| Name | Description |  |
-| --- | --- | --- |
-| NAME | The name of the module |  |
-| ID | The identifier of the module. Assigned by RegattaDB. |  |
-| STATE | The module’s state |  |
-| ROLE | The module’s role |  |
-| NODE\_NAME | The name of the node in which the module resides |  |
-| INTERNAL\_NET | A comma-separated list of internal network addresses in the form of `<ip_addr>:<port>` |  |
-| EXTERNAL\_NET | A comma-separated list of external network addresses in the form of `<ip_addr>:<port>` |  |
-| DESCRIPTION | A description of the module (if exists). |  |
-| STATE\_REASON | If the module is in `DOWN` state, this column will contain the reason for it. |  |
-| RAM\_SIZE | The RAM size (in MB) that the module may use |  |
-| NUMA\_NODE | The NUMA node number that the module’s process is bound to |  |
-| CPU | The list of CPUs that the module’s process is bound to |  |
-| NUM\_THREADS | The number of threads that the module spawns for parallel processing |  |
-| SERVICE\_PORT | The port number for RegattaDB support connection |  |
-| EXTERNAL\_SERVICE\_NET | External network address for RegattaDB service connection, in the form of `<ip_addr>:<port>`<Icon icon="circle-exclamation" /> |  |
-| NUM\_DOWN | The number of times the module was shut down since the system last became active. |  |
-| NUM\_CRASHES | The number of times the module crashed since the system last became active. |  |
-| CRASH\_DETAILS | The details (such as failure type and/or reason) of the last crash (if any). |  |
-| VERSION | The version of the module. |  |
+| Name | Description |
+| --- | --- |
+| NAME | The name of the module |
+| ID | The identifier of the module. Assigned by RegattaDB. |
+| STATE | The module’s state |
+| ROLE | The module’s role |
+| NODE_NAME | The name of the node in which the module resides |
+| INTERNAL_NET | A comma-separated list of internal network addresses in the form of `<ip_addr>:<port>` |
+| EXTERNAL_NET | A comma-separated list of external network addresses in the form of `<ip_addr>:<port>` |
+| DESCRIPTION | A description of the module (if exists). |
+| STATE_REASON | If the module is in `DOWN` state, this column will contain the reason for it. |
+| RAM_SIZE | The RAM size (in MB) that the module may use |
+| NUMA_NODE | The NUMA node number that the module’s process is bound to |
+| CPU | The list of CPUs that the module’s process is bound to |
+| NUM_THREADS | The number of threads that the module spawns for parallel processing |
+| SERVICE_PORT | The port number for RegattaDB support connection |
+| EXTERNAL_SERVICE_NET | External network address for RegattaDB service connection, in the form of `<ip_addr>:<port>`<Icon icon="circle-exclamation" /> |
+| NUM_DOWN | The number of times the module was shut down since the system last became active. |
+| NUM_CRASHES | The number of times the module crashed since the system last became active. |
+| CRASH_DETAILS | The details (such as failure type and/or reason) of the last crash (if any). |
+| VERSION | The version of the module. |
 
 <Icon icon="circle-exclamation" /> The SERVICE\_PORT attribute applies to the internal network. For external network service connection, the port number in the EXTERNAL\_SERVICE\_NET attribute may be different.
