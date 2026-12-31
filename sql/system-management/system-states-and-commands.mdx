@@ -103,10 +103,9 @@ This command modifies parameters of the system.
 
 ```text
 MANAGE SYSTEM MODIFY 
-	[ RDB_FAILURE_THRESHOLD (FAILURES num_failures DURATION time_window) [ , ... ] ] 
-	[ DCM_FAILURE_THRESHOLD (FAILURES num_failures DURATION time_window) [ , ... ] ] 
-	[ GDD_FAILURE_THRESHOLD (FAILURES num_failures DURATION time_window) [ , ... ] ] 
-	[ SEQUENCER_FAILURE_THRESHOLD (FAILURES num_failures DURATION time_window) [ , ... ] ]
+	[ FAILURE_THRESHOLD ROLE role_name (FAILURES num_failures DURATION time_window) [ , ... ] ]
+
+where role_name is { ‘rdb’ | ‘dcm’ | ‘gdd’ | ‘sequencer’}
 ```
 
 **Parameters**
