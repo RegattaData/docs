@@ -366,10 +366,10 @@ The following table lists the rows included in the output:
 | RAM_BINDING |  |
 | NUM_THREADS | The number of threads that the module spawns for parallel processing |
 | SERVICE_PORT | The port number for RegattaDB support connection |
-| EXTERNAL_SERVICE_NET | External network address for RegattaDB service connection, in the form of `<ip_addr>:<port>` (1) |
+| EXTERNAL_SERVICE_NET | External network address for RegattaDB service connection, in the form of `<ip_addr>:<port>`<sup>(\*)</sup> |
 | NUM_DOWN | The number of times the module was shut down since the system last became active. |
 | NUM_CRASHES | The number of times the module crashed since the system last became active. |
 | CRASH_DETAILS | The details (such as failure type and/or reason) of the last crash (if any). |
 | VERSION | The version of the module. |
 
-Note: The SERVICE_PORT attribute applies to the internal network. For external network service connection, the port number in the EXTERNAL_SERVICE_NET attribute may be different.
+`(*)` The `SERVICE_PORT` attribute applies to the internal network. For external network service connection, the port number in the `EXTERNAL_SERVICE_NET` attribute may be different.
