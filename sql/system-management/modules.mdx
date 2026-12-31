@@ -55,7 +55,7 @@ MANAGE MODULE ADD ( (
 	[ DESCRIPTION description ] 
 	ROLE role_name 
 	NETWORK ( net_address [, ... ] ) 
-	[ NUM_CPUS number ] 
+	[ NUM_THREADS number ] 
 	[ RAM_SIZE size_in_mb ] 
 	[ STORAGE_DEVICE (device_name [, ... ]) ] 
 	[ SERVICE_PORT port_number ] 
@@ -89,7 +89,7 @@ Required parameter. The role of the module. See description of the module roles 
 
 Required parameter. Contains a list of up to 4 external addresses and 4 internal addresses. Must contain at least one address (either internal or external). For each address, there are 2 required parameters – `IP` and `PORT`.
 
-`NUM_CPUS`
+`NUM_THREADS`
 
 Optional parameter. The number of threads that the module will spawn for parallel processing.
 
