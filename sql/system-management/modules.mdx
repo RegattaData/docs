@@ -101,7 +101,9 @@ If this parameter is not specified, the number of threads will be based on the i
 
 Optional parameter. The amount of RAM (in MB) that the module may use. If not specified – RegattaDB may use all the available RAM.
 
-<Icon icon="circle-exclamation" />  If the intention is to add more modules in the same node, this parameter must be specified and set to a value that leaves out RAM for the additional modules, because the `RAM_SIZE` parameter cannot be decreased after the module is added. Adding a module without specifying this parameter implies that no other modules can be added in this node later.
+Note:  If the intention is to add more modules in the same node, this parameter must be specified and set to a value that leaves out RAM for the additional modules, because the `RAM_SIZE` parameter cannot be decreased after the module is added. Adding a module without specifying this parameter implies that no other modules can be added in this node later.
+
+`[ { NUMA_NODE number | CPU (number [, ...]) } ]`
 
 `STORAGE_DEVICE`
 
